@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaskelas-v1-0-login3';
+const CACHE_NAME = 'kaskelas-v1-0-chart1';
 
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 

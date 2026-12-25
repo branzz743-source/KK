@@ -309,7 +309,7 @@ html[data-theme="dark"] .chip.p{background:rgba(180,83,9,.15);border-color:rgba(
 .bs{display:flex;gap:3px;align-items:flex-end;width:100%;height:100%;justify-content:center}
 .bs i{width:44%;max-width:18px;min-height:4px;border-radius:5px 5px 2px 2px;transform-origin:bottom;animation:gr .5s cubic-bezier(.2,.8,.3,1) both}
 @keyframes gr{from{transform:scaleY(0)}}
-.bi{background:var(--accent)}.bo{background:var(--mu);opacity:.55}
+.bi{background:#16a34a}.bo{background:#dc2626;opacity:.9}
 .bc small{font-size:10.5px;color:var(--mu);font-weight:500;white-space:nowrap}
 .lg2{display:flex;gap:14px;font-size:11.5px;font-weight:500;color:var(--mu);justify-content:center}
 .lg2 i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
@@ -1978,7 +1978,7 @@ function vChartM() {
   const ks = Object.keys(m).sort().slice(-6);
   if (!ks.length) return '';
   const mx = Math.max(...ks.map(k => Math.max(m[k].i, m[k].o)), 1);
-  return `<div class="card"><div class="section-title">Arus Kas Bulanan</div><small class="mu">Perbandingan pemasukan & pengeluaran</small><div class="chart">${ks.map(k => `<div class="bc"><div class="bs"><i class="bi" style="height:${m[k].i / mx * 100}%"></i><i class="bo" style="height:${m[k].o / mx * 100}%"></i></div><small>${new Date(k + '-01').toLocaleDateString('id-ID', { month: 'short' })}</small></div>`).join('')}</div><div class="lg2"><span><i class="bi"></i>Masuk</span><span><i class="bo"></i>Keluar</span></div></div>`;
+  return `<div class="card"><div class="section-title">Arus Kas Bulanan</div><small class="mu">Perbandingan pemasukan & pengeluaran</small><div class="chart">${ks.map(k => `<div class="bc"><div class="bs"><i class="bi" style="height:${Math.min(100, Math.max(2, m[k].i / mx * 100))}%"></i><i class="bo" style="height:${Math.min(100, Math.max(2, m[k].o / mx * 100))}%"></i></div><small>${new Date(k + '-01').toLocaleDateString('id-ID', { month: 'short' })}</small></div>`).join('')}</div><div class="lg2"><span><i class="bi"></i>Masuk</span><span><i class="bo"></i>Keluar</span></div></div>`;
 }
 
 function vChartW() {
@@ -1990,8 +1990,8 @@ function vChartW() {
     const out = C.tx.filter(t => t.t == 'out' && t.d >= startStr && t.d < endStr).reduce((s, t) => s + t.a, 0);
     ws.push([w, a, out]);
   }
-  const tg = n * C.nominal, mx = Math.max(tg, ...ws.map(x => x[2]), 1);
-  return `<div class="card"><div class="section-title">Arus Kas Mingguan</div><small class="mu">Iuran masuk vs pengeluaran</small><div class="chart">${ws.map(([w, a, out]) => `<div class="bc"><div class="bs"><i class="bi" style="height:${tg ? Math.max(2, a / tg * 100) : 2}%"></i><i class="bo" style="height:${mx ? Math.max(2, out / mx * 100) : 2}%"></i></div><small>M${w + 1}</small></div>`).join('')}</div><div class="lg2"><span><i class="bi"></i>Masuk</span><span><i class="bo"></i>Keluar</span></div></div>`;
+  const tg = Math.max(n * (+C.nominal||0), ...ws.map(x => x[1]), 1); const mx = Math.max(tg, ...ws.map(x => x[2]), 1);
+  return `<div class="card"><div class="section-title">Arus Kas Mingguan</div><small class="mu">Iuran masuk vs pengeluaran</small><div class="chart">${ws.map(([w, a, out]) => `<div class="bc"><div class="bs"><i class="bi" style="height:${Math.min(100, tg ? Math.max(2, a / tg * 100) : 2)}%"></i><i class="bo" style="height:${Math.min(100, mx ? Math.max(2, out / mx * 100) : 2)}%"></i></div><small>M${w + 1}</small></div>`).join('')}</div><div class="lg2"><span><i class="bi"></i>Masuk</span><span><i class="bo"></i>Keluar</span></div></div>`;
 }
 
 function vChart() {
@@ -4946,8 +4946,8 @@ const F = {
           p_nom_snap: snap
         });
       } catch (errInfo) {
-        // Fallback: simpan lewat kk_save jika kk_info overload/ambiguous
-        if (/could not choose|best candidate|ambiguous|overload/i.test(errInfo.message || '')) {
+        // Fallback: simpan lewat kk_save jika kk_info belum ada / overload
+        if (/could not choose|best candidate|ambiguous|overload|schema cache|could not find the function|does not exist|404/i.test(errInfo.message || '')) {
           const payload = { ...C }; delete payload.code; delete payload.rec_code;
           payload.nominal = nomInt;
           payload.nomSnap = snap;
@@ -4977,20 +4977,28 @@ const F = {
       toast('Memproses...');
       const res = await rpc('kk_pins', { p_token: S.tok, p_old: d.o, p_pb: d.pb, p_ps: null, p_pw: null });
       if (res && res.error) throw new Error(res.error);
-      C.pin_b = d.pb; save(); toast('PIN diperbarui'); render(false);
-    } catch (e) { toast(e.message, 'er'); }
+      C.pin_b = d.pb;
+      if (C.data && typeof C.data === 'object') C.data.pin_b = d.pb;
+      save(); toast('PIN diperbarui'); render(false);
+    } catch (e) {
+      if ((isNetworkError(e.message) || /function|schema cache|does not exist|404/i.test(e.message)) && (C.pin_b === d.o || !C.pin_b)) {
+        C.pin_b = d.pb; save(); toast('PIN diperbarui (lokal). Jalankan SQL patch PIN di Supabase agar tersimpan di server.', 'info'); render(false);
+      } else toast(e.message, 'er');
+    }
   },
   async pin_walkes(d) {
     if (!/^\d{4,8}$/.test(d.pn)) return toast('PIN 4-8 angka', 'er');
     try {
       toast('Memproses...');
       const res = await rpc('kk_pins_walikelas', { p_token: S.tok, p_old: d.o, p_pw: d.pn });
-      if (res.error) throw new Error(res.error);
-      C.pin_w = d.pn; save(); toast('PIN diperbarui'); render(false);
+      if (res && res.error) throw new Error(res.error);
+      C.pin_w = d.pn;
+      if (C.data && typeof C.data === 'object') C.data.pin_w = d.pn;
+      save(); toast('PIN diperbarui'); render(false);
     } catch (e) {
-      if (isNetworkError(e.message) && C.pin_w === d.o) {
-        C.pin_w = d.pn; save(); toast('PIN diperbarui (Offline)'); render(false);
-      } else { toast(e.message, 'er'); }
+      if ((isNetworkError(e.message) || /function|schema cache|does not exist|404/i.test(e.message)) && (C.pin_w === d.o || !C.pin_w)) {
+        C.pin_w = d.pn; save(); toast('PIN diperbarui (lokal). Jalankan SQL patch PIN di Supabase.', 'info'); render(false);
+      } else toast(e.message, 'er');
     }
   },
   async pin_siswa(d) {
@@ -5001,17 +5009,17 @@ const F = {
       try {
         const res = await rpc('kk_pin_siswa', { p_token: S.tok, p_old: d.o, p_new: d.pn });
         if (res && res.error) throw new Error(res.error);
-        sd.pin = d.pn; persistLocal();
+        sd.pin = d.pn; persistLocal(); save();
         toast('PIN diperbarui'); render(false);
         return;
       } catch (e) {
-        if (!/function|does not exist|404|not found/i.test(e.message) && !isNetworkError(e.message)) return toast(e.message, 'er');
+        if (!/function|does not exist|404|not found|schema cache/i.test(e.message) && !isNetworkError(e.message)) return toast(e.message, 'er');
       }
     }
-    const pinLamaHP = sd.pin || '1234';
-    if (pinLamaHP !== d.o) return toast('PIN lama salah.', 'er');
-    sd.pin = d.pn; persistLocal();
-    toast('PIN diperbarui'); render(false);
+    const pinLamaHP = sd.pin || '';
+    if (pinLamaHP && pinLamaHP !== d.o) return toast('PIN lama salah.', 'er');
+    sd.pin = d.pn; persistLocal(); save();
+    toast('PIN diperbarui (lokal). Jalankan SQL patch PIN agar login online pakai PIN baru.'); render(false);
   },
   async rst(d) {
     try {
