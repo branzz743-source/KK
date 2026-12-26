@@ -1568,22 +1568,61 @@ html[data-theme="dark"] .cr-pill{
 }
 
 
-/* Kartu saldo — border sesuai tema */
-html[data-theme="light"] .hero,
-:root:not([data-theme="dark"]) .hero{
-  border:1px solid #e7e0d6 !important;
-  box-shadow:0 8px 28px rgba(120,90,50,.12), 0 2px 8px rgba(120,90,50,.06) !important;
 }
-html[data-theme="dark"] .hero{
-  border:1px solid #2a2620 !important;
+
+
+/* ===== Kartu Saldo adaptif tema ===== */
+.hero{
+  border:1px solid #2a2620;
 }
-/* prefer light if no data-theme */
+/* Mode terang: kartu saldo terang, teks gelap, border cream */
+html[data-theme="light"] .hero{
+  background:linear-gradient(145deg,#fffaf3 0%,#f5ebe0 45%,#efe2d3 100%) !important;
+  color:#1c1917 !important;
+  border:1px solid #e8dfd4 !important;
+  box-shadow:0 10px 28px rgba(120,90,50,.10), 0 2px 8px rgba(120,90,50,.05) !important;
+}
+html[data-theme="light"] .hero small{color:rgba(28,25,23,.55) !important}
+html[data-theme="light"] .hero .big{color:#1c1917 !important}
+html[data-theme="light"] .hero .meta{color:rgba(28,25,23,.50) !important}
+html[data-theme="light"] .hero .meta::before{background:var(--accent) !important;box-shadow:0 0 8px rgba(180,83,9,.45) !important}
+html[data-theme="light"] .hero::before{
+  background:radial-gradient(circle, rgba(180,83,9,.18) 0%, transparent 70%) !important;
+  opacity:.9 !important;
+}
+html[data-theme="light"] .hero::after{
+  background-image:linear-gradient(rgba(120,80,40,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(120,80,40,.04) 1px,transparent 1px) !important;
+}
+
+/* Sistem light tanpa data-theme=dark */
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]) .hero{
-    border:1px solid #e7e0d6 !important;
-    box-shadow:0 8px 28px rgba(120,90,50,.12), 0 2px 8px rgba(120,90,50,.06) !important;
+    background:linear-gradient(145deg,#fffaf3 0%,#f5ebe0 45%,#efe2d3 100%) !important;
+    color:#1c1917 !important;
+    border:1px solid #e8dfd4 !important;
+    box-shadow:0 10px 28px rgba(120,90,50,.10), 0 2px 8px rgba(120,90,50,.05) !important;
+  }
+  :root:not([data-theme="dark"]) .hero small{color:rgba(28,25,23,.55) !important}
+  :root:not([data-theme="dark"]) .hero .big{color:#1c1917 !important}
+  :root:not([data-theme="dark"]) .hero .meta{color:rgba(28,25,23,.50) !important}
+  :root:not([data-theme="dark"]) .hero .meta::before{background:var(--accent) !important}
+  :root:not([data-theme="dark"]) .hero::before{
+    background:radial-gradient(circle, rgba(180,83,9,.18) 0%, transparent 70%) !important;
+  }
+  :root:not([data-theme="dark"]) .hero::after{
+    background-image:linear-gradient(rgba(120,80,40,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(120,80,40,.04) 1px,transparent 1px) !important;
   }
 }
+
+/* Mode gelap tetap kartu gelap */
+html[data-theme="dark"] .hero{
+  background:linear-gradient(135deg,#000000 0%,#242019 100%) !important;
+  color:#fff !important;
+  border:1px solid #2a2620 !important;
+}
+html[data-theme="dark"] .hero small{color:rgba(255,255,255,.55) !important}
+html[data-theme="dark"] .hero .big{color:#fff !important}
+html[data-theme="dark"] .hero .meta{color:rgba(255,255,255,.45) !important}
 
 </style>
 </head>
