@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaskelas-v1-0-lock1';
+const CACHE_NAME = 'kaskelas-v1-0-about1';
 
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 

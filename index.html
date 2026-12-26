@@ -1533,6 +1533,19 @@ html[data-theme="dark"] .cr-hero {
     print-color-adjust: exact !important;
   }
 }
+
+/* Cara Kerja — nomor berwarna tema KK, tiap langkah sedikit beda */
+.ab-step-num{
+  background:linear-gradient(135deg,#b45309,#92400e)!important;
+  color:#fff!important;
+  box-shadow:0 4px 12px rgba(180,83,9,.28);
+}
+.ab-step:nth-child(1) .ab-step-num{background:linear-gradient(135deg,#c2410c,#9a3412)!important}
+.ab-step:nth-child(2) .ab-step-num{background:linear-gradient(135deg,#d97706,#b45309)!important}
+.ab-step:nth-child(3) .ab-step-num{background:linear-gradient(135deg,#a16207,#854d0e)!important}
+.ab-step:nth-child(4) .ab-step-num{background:linear-gradient(135deg,#9a3412,#7c2d12)!important}
+html[data-theme="dark"] .ab-step-num{box-shadow:0 4px 14px rgba(0,0,0,.35)}
+
 </style>
 </head>
 <body>
@@ -2787,79 +2800,90 @@ V.about = () => {
 
   <section class="ab-card ab-anim" style="--d:2">
     <div class="ab-card-head"><h3>${ic('zap')} Tentang Aplikasi</h3></div>
-    <p class="ab-lead">Manajemen uang kas kelas yang transparan, akurat, dan real-time untuk Bendahara, Wali Kelas, dan Siswa.</p>
+    <p class="ab-lead">KasKelas adalah aplikasi digital untuk mengelola <b>uang kas kelas</b> secara transparan, akurat, dan real-time. Dirancang khusus untuk Bendahara, Wali Kelas, dan Siswa di lingkungan sekolah (SD–SMK/SMA) di Indonesia.</p>
     <div class="ab-vision-box">
-      <div class="ab-press"><b>Visi</b><p>Menjadi standar digital tata kelola uang kas kelas di seluruh sekolah Indonesia.</p></div>
-      <div class="ab-press"><b>Misi</b><p>Alat sederhana agar setiap kelas mengelola keuangan dengan rapi, transparan, dan mudah diaudit.</p></div>
+      <div class="ab-press"><b>Visi</b><p>Menjadi standar digital tata kelola uang kas kelas di sekolah Indonesia: rapi, bisa diaudit, dan mudah dipakai siapa saja.</p></div>
+      <div class="ab-press"><b>Misi</b><p>Mengganti catatan manual dan spreadsheet berantakan dengan sistem offline-first yang sinkron ke cloud, aman per peran, dan dikendalikan lewat Super Admin.</p></div>
     </div>
   </section>
 
   <section class="ab-card ab-anim" style="--d:3">
     <div class="ab-card-head"><h3>${ic('star')} Fitur Unggulan</h3></div>
     <div class="ab-feat-list">
-      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('users')}</div><div><b>Multi Peran</b><span>Bendahara, Wali Kelas, dan Siswa — akses sesuai kebutuhan.</span></div></div>
-      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('check')}</div><div><b>Iuran Mingguan</b><span>Pelunasan per minggu, parsial, dan tunggakan otomatis.</span></div></div>
-      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('fileText')}</div><div><b>Laporan & PDF</b><span>Rekap siap cetak / unduh kapan saja.</span></div></div>
-      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('whatsapp')}</div><div><b>WA Blast</b><span>Tagih tunggakan ke banyak siswa sekaligus.</span></div></div>
-      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('cloud')}</div><div><b>Offline-First</b><span>Catat tanpa internet, sinkron saat online.</span></div></div>
-      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('lock')}</div><div><b>PIN & Pemulihan</b><span>Keamanan per peran + kode pemulihan.</span></div></div>
-      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('award')}</div><div><b>Branding Sekolah</b><span>Logo & nama sekolah di header dan laporan.</span></div></div>
-      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('layers')}</div><div><b>Multi-sekolah</b><span>Lisensi terkontrol dari Super Admin.</span></div></div>
-      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('bell')}</div><div><b>Info Pembaruan</b><span>Pengumuman fitur baru di Beranda.</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('users')}</div><div><b>Multi Peran</b><span>Bendahara mengelola kas; Wali Kelas memantau; Siswa melihat status iuran sendiri — masing-masing dengan PIN terpisah.</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('check')}</div><div><b>Iuran Mingguan</b><span>Pelunasan penuh/parsial per minggu, hitung tunggakan otomatis, dan status lunas minggu ini.</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('fileText')}</div><div><b>Laporan & PDF</b><span>Rekap saldo, pemasukan, pengeluaran, dan siswa — siap cetak atau unduh kapan saja.</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('whatsapp')}</div><div><b>WA Blast</b><span>Kirim pengingat tunggakan ke banyak siswa sekaligus lewat WhatsApp.</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('cloud')}</div><div><b>Offline-First</b><span>Catat transaksi tanpa internet. Antrian lokal disinkronkan otomatis saat online kembali.</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('lock')}</div><div><b>PIN & Kode Pemulihan</b><span>PIN per peran. Kode pemulihan bendahara hanya ditampilkan sekali saat kelas dibuat.</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('award')}</div><div><b>Branding Sekolah</b><span>Logo dan nama sekolah di header serta laporan PDF.</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('layers')}</div><div><b>Multi-sekolah</b><span>Satu aplikasi, banyak sekolah. Status trial/aktif dan data dikontrol dari KasKelas Control (Super Admin).</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('bell')}</div><div><b>Info & Broadcast</b><span>Pengumuman dari Super Admin tampil di Beranda kelas.</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('zap')}</div><div><b>Animasi & Real-time</b><span>Angka saldo berhitung halus; perubahan penting terbarui tanpa me-refresh halaman penuh.</span></div></div>
     </div>
   </section>
 
   <section class="ab-card ab-anim" style="--d:4">
     <div class="ab-card-head"><h3>${ic('layers')} Cara Kerja</h3></div>
     <div class="ab-steps">
-      <div class="ab-step ab-press"><span class="ab-step-num">1</span><div><b>Buat Kelas</b><span>Bendahara daftar dengan kode unik dan PIN.</span></div></div>
-      <div class="ab-step ab-press"><span class="ab-step-num">2</span><div><b>Tambah Siswa</b><span>Input nama. Siswa buat PIN saat login pertama.</span></div></div>
-      <div class="ab-step ab-press"><span class="ab-step-num">3</span><div><b>Catat Iuran & Kas</b><span>Tandai lunas, catat pemasukan/pengeluaran.</span></div></div>
-      <div class="ab-step ab-press"><span class="ab-step-num">4</span><div><b>Pantau & Laporan</b><span>Data real-time. Cetak laporan kapan saja.</span></div></div>
+      <div class="ab-step ab-press"><span class="ab-step-num">1</span><div><b>Aktivasi sekolah</b><span>Super Admin membuat sekolah di KasKelas Control dan membagikan kode sekolah ke bendahara.</span></div></div>
+      <div class="ab-step ab-press"><span class="ab-step-num">2</span><div><b>Buat kelas</b><span>Bendahara mendaftar dengan nama sekolah, kode kelas unik, dan PIN. Kode pemulihan disimpan sekali.</span></div></div>
+      <div class="ab-step ab-press"><span class="ab-step-num">3</span><div><b>Tambah siswa & walkes</b><span>Input nama siswa. Perangkat baru wajib setup PIN. Wali Kelas login dengan PIN walkes.</span></div></div>
+      <div class="ab-step ab-press"><span class="ab-step-num">4</span><div><b>Catat, pantau, laporkan</b><span>Tandai iuran, catat kas masuk/keluar, lihat grafik, cetak laporan PDF kapan saja.</span></div></div>
     </div>
   </section>
 
   <section class="ab-card ab-anim" style="--d:5">
     <div class="ab-card-head"><h3>${ic('shield')} Keamanan</h3></div>
     <ul class="ab-bullets">
-      <li><b>PIN terpisah</b> untuk Bendahara, Wali Kelas, dan tiap siswa.</li>
-      <li><b>Kode pemulihan</b> hanya muncul sekali saat pembuatan kelas.</li>
-      <li><b>Data di cloud</b> dengan enkripsi & Row Level Security.</li>
-      <li><b>Mode offline</b> — data lokal hanya di perangkat Anda.</li>
+      <li><b>PIN terpisah</b> untuk Bendahara, Wali Kelas, dan setiap siswa.</li>
+      <li><b>Kode pemulihan</b> bendahara hanya muncul sekali saat pembuatan kelas — simpan di tempat aman.</li>
+      <li><b>Server Supabase</b> dengan enkripsi transit dan Row Level Security (RLS) di database.</li>
+      <li><b>Mode offline</b> — salinan lokal hanya di perangkat Anda; sinkron saat online.</li>
+      <li><b>Identitas unik kelas</b> (kode kelas) dikunci agar data tidak terputus dari server.</li>
     </ul>
     <div class="ab-tip-grid">
-      <div class="ab-tip ab-press"><b>Jangan bagikan PIN</b><span>Termasuk ke teman atau guru.</span></div>
-      <div class="ab-tip ab-press"><b>PIN sulit ditebak</b><span>Hindari 1234, tanggal lahir.</span></div>
-      <div class="ab-tip ab-press"><b>Logout di HP bersama</b><span>Agar sesi tidak tersisa.</span></div>
-      <div class="ab-tip ab-press"><b>Simpan kode RC</b><span>Untuk reset PIN jika lupa.</span></div>
+      <div class="ab-tip ab-press"><b>Jangan bagikan PIN</b><span>Termasuk ke teman sekelas atau guru, kecuali peran yang berwenang.</span></div>
+      <div class="ab-tip ab-press"><b>PIN sulit ditebak</b><span>Hindari 1234, 0000, atau tanggal lahir.</span></div>
+      <div class="ab-tip ab-press"><b>Logout di HP bersama</b><span>Agar sesi tidak tertinggal di perangkat orang lain.</span></div>
+      <div class="ab-tip ab-press"><b>Simpan kode RC</b><span>Satu-satunya cara reset PIN bendahara jika lupa.</span></div>
     </div>
   </section>
 
   <section class="ab-card ab-anim" style="--d:6">
     <div class="ab-card-head"><h3>${ic('info')} Tanya Jawab</h3></div>
-    <details class="ab-faq"><summary>Bagaimana siswa membuat PIN?</summary><p>Siswa membuat PIN sendiri saat login pertama. Bendahara cukup menambahkan nama siswa.</p></details>
-    <details class="ab-faq"><summary>Bendahara lupa PIN?</summary><p>Gunakan <b>Kode Pemulihan</b> (RC-XXXX-XXXX) saat membuat kelas. Login → Lupa PIN → masukkan kode.</p></details>
-    <details class="ab-faq"><summary>Data aman jika HP hilang?</summary><p>Ya. Data di cloud. Login di perangkat lain dengan kode kelas + PIN yang sama.</p></details>
-    <details class="ab-faq"><summary>Bisa dipakai tanpa internet?</summary><p>Bisa. Setelah login sekali online, data lokal tersedia. Sinkron otomatis saat online lagi.</p></details>
-    <details class="ab-faq"><summary>Apakah berbayar / ada iklan?</summary><p>Menggunakan model lisensi sekolah. Hubungi Admin untuk aktivasi.</p></details>
+    <details class="ab-faq"><summary>Bagaimana siswa membuat PIN?</summary><p>Pada perangkat baru, siswa memasukkan nama yang sudah terdaftar di kelas, lalu wajib membuat PIN sendiri saat login pertama. Nama yang tidak ada di kelas akan ditolak.</p></details>
+    <details class="ab-faq"><summary>Bendahara lupa PIN?</summary><p>Gunakan <b>Kode Pemulihan</b> (format RC-XXXX-XXXX) yang ditampilkan sekali saat kelas dibuat. Di layar login pilih Lupa PIN, lalu masukkan kode tersebut.</p></details>
+    <details class="ab-faq"><summary>Data aman jika HP hilang?</summary><p>Ya. Data utama tersimpan di cloud. Login di perangkat lain dengan kode kelas + PIN yang sama. Data lokal di HP lama tidak dapat diakses tanpa PIN.</p></details>
+    <details class="ab-faq"><summary>Bisa dipakai tanpa internet?</summary><p>Bisa, setelah login online minimal sekali. Transaksi dicatat lokal dan masuk antrian; saat online, antrian dikirim ke server secara otomatis.</p></details>
+    <details class="ab-faq"><summary>Apakah berbayar / ada iklan?</summary><p>Tidak ada iklan. Modelnya <b>lisensi sekolah</b> (trial lalu aktif) yang dikelola Super Admin. Biaya operasional berkaitan dengan pemeliharaan server, bukan paket berulang yang memaksa beli ulang aplikasi.</p></details>
+    <details class="ab-faq"><summary>Siapa yang mengontrol data sekolah?</summary><p>Super Admin lewat KasKelas Control: membuat/menonaktifkan sekolah, broadcast info, dan memantau hierarki kelas. Bendahara mengelola data kas di dalam kelasnya.</p></details>
   </section>
 
   <section class="ab-card ab-anim" style="--d:7">
-    <div class="ab-card-head"><h3>${ic('fileText')} Legal</h3></div>
+    <div class="ab-card-head"><h3>${ic('fileText')} Legal & Lisensi</h3></div>
+    <details class="ab-faq" open><summary>Pemberitahuan hak cipta & lisensi penggunaan</summary>
+      <p><b>Hak cipta milik Branzz (Developer KasKelas).</b> Seluruh kode sumber, desain antarmuka, merek nama “KasKelas”, dan aset bawaan aplikasi dilindungi undang-undang hak cipta yang berlaku di Republik Indonesia.</p>
+      <p style="margin-top:10px"><b>Lisensi penggunaan untuk sekolah/klien:</b> KasKelas dilisensikan <b>khusus untuk penggunaan operasional internal</b> sekolah atau lembaga pendidikan yang telah diaktifkan oleh Super Admin. Lisensi ini memberi hak memakai aplikasi untuk mencatat dan memantau uang kas kelas, bukan mengalihkan kepemilikan kode sumber atau merek.</p>
+      <p style="margin-top:10px"><b>Yang tidak termasuk:</b> Lisensi ini <b>bukan</b> izin dinas, izin lembaga negara, sertifikasi resmi pemerintah, atau izin usaha jasa keuangan. KasKelas adalah <b>alat bantu pencatatan kas kelas</b>, bukan sistem keuangan publik, bukan layanan menghimpun dana masyarakat, dan bukan produk yang diawasi OJK sebagai lembaga keuangan.</p>
+      <p style="margin-top:10px"><b>Pembatasan:</b> Dilarang menyalin, mendistribusikan ulang, menjual kembali, memodifikasi untuk produk saingan, atau menghapus pemberitahuan hak cipta tanpa izin tertulis dari pemegang hak.</p>
+      <p style="margin-top:10px"><b>Aset pihak ketiga:</b> Font sistem perangkat, ikon SVG bawaan, dan layanan backend (Supabase/PostgreSQL) digunakan sesuai ketentuan masing-masing penyedia. Tidak ada library berbayar yang dilanggar lisensinya untuk keperluan komersial wajar aplikasi ini.</p>
+    </details>
     <details class="ab-faq"><summary>Syarat & Ketentuan</summary>
-      <p><b>1. Penggunaan.</b> Alat bantu kas kelas, bukan sistem resmi sekolah.<br><br>
-      <b>2. Tanggung jawab.</b> Data menjadi tanggung jawab Bendahara dan pihak kelas.<br><br>
-      <b>3. Larangan.</b> Dilarang untuk kegiatan ilegal atau merugikan pihak lain.<br><br>
-      <b>4. Perubahan.</b> Syarat dapat berubah sewaktu-waktu.</p>
+      <p><b>1. Sifat aplikasi.</b> KasKelas adalah alat bantu manajemen kas kelas (PWA). Bukan sistem informasi resmi sekolah dan bukan pengganti pembukuan formal lembaga.</p>
+      <p style="margin-top:8px"><b>2. Tanggung jawab data.</b> Keabsahan nominal, nama siswa, dan transaksi menjadi tanggung jawab Bendahara/pihak kelas yang mengoperasikan akun.</p>
+      <p style="margin-top:8px"><b>3. Larangan.</b> Dilarang memakai aplikasi untuk kegiatan ilegal, penipuan, atau merugikan pihak lain.</p>
+      <p style="margin-top:8px"><b>4. Ketersediaan.</b> Developer berupaya menjaga server tetap beroperasi; gangguan jaringan atau pemeliharaan dapat terjadi dan akan diupayakan diperbaiki.</p>
+      <p style="margin-top:8px"><b>5. Perubahan.</b> Fitur dan syarat dapat diperbarui. Versi terbaru berlaku sejak dipublikasikan di kanal resmi aplikasi.</p>
     </details>
     <details class="ab-faq"><summary>Kebijakan Privasi</summary>
-      <p><b>1. Data.</b> Nama, WA opsional, iuran & transaksi. Tanpa KTP/rekening.<br><br>
-      <b>2. Penyimpanan.</b> Supabase dengan enkripsi & RLS.<br><br>
-      <b>3. Penggunaan.</b> Hanya untuk fitur app. Tidak dijual ke pihak ketiga.<br><br>
-      <b>4. Hak.</b> Anda dapat menghapus kelas beserta datanya kapan saja.</p>
+      <p><b>1. Data yang diproses.</b> Nama sekolah/kelas, nama siswa, nominal iuran & transaksi, PIN (disimpan terlindungi), dan opsional nomor WhatsApp untuk fitur blast. Tidak meminta KTP, rekening bank, atau data sensitif lain.</p>
+      <p style="margin-top:8px"><b>2. Penyimpanan.</b> Data cloud di infrastruktur Supabase (enkripsi dalam perjalanan). Salinan offline hanya di perangkat pengguna.</p>
+      <p style="margin-top:8px"><b>3. Penggunaan.</b> Data dipakai semata-mata untuk menjalankan fitur KasKelas. Tidak dijual ke pihak ketiga untuk iklan.</p>
+      <p style="margin-top:8px"><b>4. Hak pengguna.</b> Kelas dan datanya dapat dihapus oleh pihak yang berwenang (Bendahara sesuai alur app / Super Admin). Setelah dihapus dari server, data cloud tidak lagi tersedia.</p>
     </details>
     <details class="ab-faq"><summary>Disclaimer</summary>
-      <p>KasKelas tidak bertanggung jawab atas kesalahan pencatatan, kelalaian (lupa kode pemulihan), atau sengketa internal kelas.</p>
+      <p>Developer dan KasKelas tidak bertanggung jawab atas kerugian akibat kesalahan pencatatan manual, kelalaian menyimpan kode pemulihan, sengketa internal kelas/sekolah, atau penggunaan di luar tujuan alat bantu kas kelas. Pengguna wajib memverifikasi angka penting secara mandiri.</p>
     </details>
   </section>
 
@@ -2875,7 +2899,7 @@ V.about = () => {
   </section>
 
   <footer class="ab-footer ab-anim" style="--d:9">
-    <p><b>KasKelas v1.0</b><br>&copy; ${year} · Built in the dark · Shipped in the light</p>
+    <p><b>KasKelas v1.0</b><br>&copy; ${year} Branzz · Hak cipta dilindungi<br>Dilisensikan untuk operasional internal sekolah</p>
   </footer>
 
 </div>`;
@@ -2899,18 +2923,20 @@ V.creator = () => {
       </div>
     </div>
     <h1 class="cr-name">${h(displayName)}</h1>
-    <p class="cr-role">Creator · Architect · Shadow Ops</p>
-    <p class="cr-meta">Identitas dilindungi · Fokus pada produk</p>
+    <p class="cr-role">Pengembang & Pemegang Hak Cipta KasKelas</p>
+    <p class="cr-meta">Produk · Desain · Backend · Dukungan sekolah</p>
     <div class="cr-pills">
       <span class="cr-pill">${ic('code')} Full-Stack</span>
-      <span class="cr-pill">${ic('zap')} Product</span>
+      <span class="cr-pill">${ic('zap')} Product Design</span>
       <span class="cr-pill">${ic('lock')} Privacy-first</span>
+      <span class="cr-pill">${ic('layers')} Multi-sekolah</span>
     </div>
   </section>
 
   <section class="cr-card cr-anim" style="--d:1">
     <div class="cr-card-head"><h3>${ic('shield')} Mengapa tanpa wajah?</h3></div>
-    <p class="cr-body">Saya memilih tampil sebagai <b>Branzz</b> — bukan karena menyembunyikan kesalahan, melainkan agar perhatian tetap pada <b>produk dan hasil kerja</b>, bukan pada siapa orang di baliknya.</p>
+    <p class="cr-body">Saya membangun dan merawat KasKelas di bawah nama <b>Branzz</b>. Nama ini dipakai agar fokus tetap pada <b>kualitas produk dan kejelasan lisensi</b>, sambil tetap bisa dihubungi secara resmi lewat WhatsApp dan email di bawah untuk dukungan, aktivasi sekolah, atau kerja sama.</p>
+    <p class="cr-body" style="margin-top:10px">Sebagai pengembang tunggal, saya menangani desain antarmuka, logika offline-first, integrasi Supabase, panel Super Admin (KasKelas Control), serta perbaikan fitur berdasarkan umpan balik pengguna sekolah.</p>
     <p class="cr-body">Di dunia digital, identitas pribadi sering jadi distraksi. KasKelas dibangun agar kelas dan sekolah lebih rapi; nama asli saya tidak perlu jadi pusat cerita.</p>
     <p class="cr-body">Yang perlu Anda percaya: app ini dirawat, dilisensikan, dan bisa dihubungi lewat kanal resmi Admin bila ada bug atau kerja sama.</p>
   </section>
@@ -2918,7 +2944,7 @@ V.creator = () => {
   <section class="cr-card cr-anim" style="--d:2">
     <div class="cr-card-head"><h3>${ic('book')} Cerita Singkat</h3></div>
     <p class="cr-body">KasKelas lahir dari kekacauan nyata: buku kas hilang, angka tidak cocok, bendahara kelelahan menghitung manual, dan orang tua sulit mendapat transparansi.</p>
-    <p class="cr-body">Saya merancang sistem yang offline-first, multi-peran (Bendahara, Wali, Siswa), laporan PDF, branding sekolah, serta kontrol lisensi dari Super Admin — agar satu produk bisa dipakai banyak sekolah secara tertib.</p>
+    <p class="cr-body">KasKelas dirancang dari awal sebagai <b>PWA offline-first</b>: bisa dicatat tanpa internet, lalu sinkron ke server. Multi-peran (Bendahara, Wali Kelas, Siswa) dengan PIN terpisah, kode pemulihan, laporan PDF, branding sekolah, broadcast info, dan kontrol lisensi trial/aktif dari KasKelas Control — sehingga satu produk dipakai banyak sekolah tanpa bercampur data.</p>
   </section>
 
   <section class="cr-card cr-anim" style="--d:3">
@@ -2941,7 +2967,7 @@ V.creator = () => {
 
   <section class="cr-card cr-anim" style="--d:5">
     <div class="cr-card-head"><h3>${ic('zap')} Visi</h3></div>
-    <p class="cr-body">Standar digital uang kas kelas di Indonesia: transparan, bisa diaudit, berlisensi rapi, dan tidak bergantung pada spreadsheet yang berantakan.</p>
+    <p class="cr-body">Menjadikan tata kelola uang kas kelas di Indonesia <b>standar digital</b>: transparan, bisa diaudit, berlisensi jelas untuk operasional internal sekolah, dan tidak bergantung pada spreadsheet atau catatan kertas yang mudah hilang.</p>
   </section>
 
   <section class="cr-card cr-anim" style="--d:6">
@@ -2958,7 +2984,7 @@ V.creator = () => {
   </section>
 
   <section class="cr-card cr-anim" style="--d:7">
-    <p class="cr-muted">KasKelas adalah produk berlisensi untuk sekolah. Dukungan & kerja sama melalui kanal Admin di atas.</p>
+    <p class="cr-muted">Hak cipta KasKelas milik Branzz. Dilisensikan khusus untuk penggunaan operasional internal sekolah yang diaktifkan Super Admin. Dukungan, aktivasi, dan kerja sama hanya melalui kanal resmi di atas.</p>
   </section>
 
   <section class="cr-card cr-link-card cr-anim cr-press" style="--d:8" data-a="tab" data-k="about">
@@ -2970,7 +2996,7 @@ V.creator = () => {
   </section>
 
   <footer class="cr-footer cr-anim" style="--d:9">
-    <p><b>${h(displayName)}</b><br>Creator of KasKelas · © ${year}<br>Built in the dark · Shipped in the light</p>
+    <p><b>${h(displayName)}</b><br>Pengembang & Pemegang Hak Cipta KasKelas<br>© ${year} · Semua hak dilindungi</p>
   </footer>
 </div>`;
 };
