@@ -2235,10 +2235,11 @@ const vSetInfo = () => `
 <div class="set-header"><button data-a="tab" data-k="set">${ic('chevronLeft')} Setelan</button></div>
 <div class="card">
   <form data-f="info">
-    <label class="f"><span>Nama Sekolah</span><input name="school" value="${h(C.school)}" required maxlength="50"></label>
+    <label class="f"><span>Nama Sekolah</span><input name="school" value="${h(C.school)}" required maxlength="50" readonly></label>
+    <small class="hint" style="display:block;margin-top:-8px;margin-bottom:14px">Nama sekolah dikunci karena terhubung ke data sekolah di server. Mengubahnya bisa memutus tautan kelas dan menimbulkan kelas hantu.</small>
     <label class="f"><span>Nama Kelas</span><input name="name" value="${h(C.name)}" required maxlength="30"></label>
     <label class="f"><span>Kode Kelas</span><input name="code" value="${h(C.code)}" readonly></label>
-    <small class="hint" style="display:block;margin-top:-8px;margin-bottom:14px">Kode kelas dikunci agar tidak terjadi error sinkronisasi.</small>
+    <small class="hint" style="display:block;margin-top:-8px;margin-bottom:14px">Kode kelas dikunci karena dipakai sebagai identitas unik di server (login, sinkron, sesi, dan kode pemulihan). Mengubahnya memutus data yang sudah tersimpan.</small>
     <label class="f"><span>Iuran per Minggu (Rp)</span><input name="nom" type="number" min="0" step="500" value="${C.nominal}" required></label>
     <small class="hint" style="display:block;margin-top:-8px;margin-bottom:16px">Perubahan nominal tidak berlaku retroaktif — minggu lalu tetap pakai nominal lama.</small>
     <button class="btn full pri">Simpan Perubahan</button>
@@ -4080,8 +4081,12 @@ async function pullAnnouncements() {
 function saveAnnouncements(list) { try { localStorage.setItem(ANN_KEY, JSON.stringify(list)); } catch (e) {} }
 function daysUntil(iso) {
   if (!iso) return null;
-  const t = new Date(iso); t.setHours(23,59,59,999);
-  return Math.ceil((t - new Date()) / 86400000);
+  // Hitung sisa hari kalender (tanggal lokal) — sama dengan Control
+  const end = new Date(String(iso).slice(0, 10) + "T00:00:00");
+  if (isNaN(end.getTime())) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((end - today) / 86400000);
 }
 function findSchoolForClass(c) {
   if (!c) return null;
@@ -4909,7 +4914,12 @@ const F = {
     } catch (e) { toast(e.message, 'er'); }
   },
   async _saveInfo(d, newNom, newCode) {
-    C.school = d.school.trim(); C.name = d.name.trim();
+    C.name = d.name.trim();
+    // Nama sekolah terkunci — tetap pakai nilai terhubung server
+    if (d.school && d.school.trim() && d.school.trim() !== C.school) {
+      toast('Nama sekolah terkunci (terhubung ke server)', 'info');
+    }
+
     if (newCode !== C.code) {
       const oldCode = C.code;
       localStorage.removeItem('kas:data:' + oldCode);
