@@ -3193,6 +3193,29 @@ setInterval(() => {
   if (S.tab === 'about') refreshRealtimeStats();
 }, 2000);
 
+
+function hdr() {
+  if (!C) return '';
+  const online = navigator.onLine;
+  const role = (typeof RL !== 'undefined' && RL[S.role]) ? RL[S.role] : (S.role || '');
+  const sub = [role, C.school].filter(Boolean).join(' · ');
+  return `<header class="top">
+    <div class="brand">${logo(34)}<div><b>${h(C.name || C.code || 'KasKelas')}</b><small>${h(sub)}</small></div></div>
+    <div class="rt">
+      <span class="chip" style="font-size:10px;padding:4px 8px;${online ? 'background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)' : 'background:var(--er-bg);color:var(--er);border-color:var(--er-bd)'}">${online ? '● Live' : '○ Offline'}</span>
+      <button type="button" class="ib" data-a="theme" aria-label="Tema">${ic(isDarkMode() ? 'sun' : 'moon')}</button>
+    </div>
+  </header>`;
+}
+
+function nav() {
+  const tabs = (typeof TABS !== 'undefined' && TABS[S.role]) ? TABS[S.role] : TABS.b;
+  const cur = S.tab || 'home';
+  return `<nav class="nav"><div>` + tabs.map(([k, icon, label]) =>
+    `<button type="button" class="${cur === k ? 'on' : ''}" data-a="tab" data-k="${k}">${ic(icon)}${label}</button>`
+  ).join('') + `</div></nav>`;
+}
+
 function render(an = true) {
   const y = scrollY, g = $('#gw'), sl = g && g.scrollLeft, r = $('#root');
   if (S.role === 'sa' && getSaSession()) {
