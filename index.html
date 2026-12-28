@@ -852,13 +852,7 @@ html[data-theme="dark"] .cr-hero{
   font-size:12px; color:rgba(255,255,255,.45); margin-bottom:14px;
 }
 .cr-dot{opacity:.5}
-.cr-pills{
-  position:relative; z-index:1;
-  display:flex; flex-wrap:nowrap; gap:5px; justify-content:center;
-  overflow-x:auto; -webkit-overflow-scrolling:touch;
-  max-width:100%; padding:2px 0;
-  scrollbar-width:none;
-}
+.cr-pills{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:320px;margin:0 auto}
 .cr-pills::-webkit-scrollbar{display:none}
 .cr-pill{
   display:inline-flex; align-items:center; gap:4px;
@@ -1554,7 +1548,7 @@ html[data-theme="dark"] .ab-step-num{
 
 
 /* pills satu baris + gaya cream tema KK */
-.cr-pills{flex-wrap:nowrap !important; overflow-x:auto; justify-content:center}
+.cr-pills{flex-wrap:wrap !important; overflow-x:visible; justify-content:center; max-width:320px; margin:0 auto}
 .cr-pill{
   white-space:nowrap !important; flex-shrink:0;
   background:var(--accent-l) !important;
@@ -1624,6 +1618,10 @@ html[data-theme="dark"] .hero small{color:rgba(255,255,255,.55) !important}
 html[data-theme="dark"] .hero .big{color:#fff !important}
 html[data-theme="dark"] .hero .meta{color:rgba(255,255,255,.45) !important}
 
+
+/* pill 2x2 grid */
+.cr-pills{display:grid !important; grid-template-columns:1fr 1fr; gap:8px; max-width:300px; margin:8px auto 0; overflow:visible !important; flex-wrap:wrap !important}
+.cr-pill{justify-content:center !important; width:100%; box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -2016,33 +2014,31 @@ const vForgotAdmin = () => `<section class="view auth"><button class="lnk" data-
 </form></div></section>`;
 
 const vReg = () => {
-  const as = getActiveSchool();
-  const schName = (as && as.name) ? as.name : '';
+  const sch = getActiveSchool();
+  const schName = sch ? (sch.name || '') : '';
   const locked = !!schName;
-  return `<section class="view auth"><button class="lnk" data-a="home" style="display:flex;align-items:center;gap:4px">${ic('arrowLeft')} Kembali</button>
+  return `
+<div class="set-header"><button data-a="land">${ic('chevronLeft')} Kembali</button></div>
 <div class="card"><h3>Daftarkan Kelas</h3>
 <p class="mu" style="margin:4px 0 16px;font-size:13px;line-height:1.5">Nama sekolah harus <b>sama persis</b> dengan sekolah aktif${locked ? ' (<b>'+h(schName)+'</b>)' : ''}. Kode kelas & PIN untuk masuk.</p>
 <form data-f="reg">
   <label class="f"><span>Nama Sekolah ${locked ? '(terkunci)' : ''}</span>
-    <input name="school" required maxlength="50" placeholder="Harus sama dengan sekolah aktif"
-      value="${h(schName)}" ${locked ? 'readonly' : ''}>
+    <input name="school" value="${h(schName)}" ${locked ? 'readonly' : ''} required maxlength="50">
   </label>
   ${locked ? `<p class="mu" style="margin:-8px 0 12px;font-size:12px">Wajib: <b style="color:var(--accent)">${h(schName)}</b></p>` : ''}
-  <label class="f"><span>Nama Kelas</span><input name="name" required maxlength="30" placeholder="XII IPA 1"></label>
-  <label class="f"><span>Kode Kelas (unik)</span><input name="code" required maxlength="20" placeholder="XII-IPA-1" style="text-transform:uppercase"></label>
+  <label class="f"><span>Nama Kelas</span><input name="name" required maxlength="30" placeholder="contoh: XII IPA 1"></label>
+  <label class="f"><span>Kode Kelas (unik)</span><input name="code" required maxlength="20" placeholder="contoh: XII-IPA-1" style="text-transform:uppercase"></label>
   <div class="g2">
     <label class="f"><span>Iuran/minggu (Rp)</span><input name="nom" type="number" min="0" step="500" value="5000" required></label>
-    <label class="f"><span>Mulai Tanggal</span><input name="start" type="date" value="${today()}" required></label>
+    <label class="f"><span>Mulai Tanggal</span><input name="start" type="date" value="${new Date().toISOString().slice(0,10)}" required></label>
   </div>
   <label class="f"><span>PIN Bendahara</span><input name="pb" type="password" inputmode="numeric" maxlength="8" required placeholder="4-8 angka"></label>
+  <label class="f"><span>Kode Daftar Kelas</span><input name="regcode" required maxlength="32" placeholder="Dari Super Admin" autocomplete="off" style="letter-spacing:.06em;font-family:ui-monospace,monospace"></label>
+  <small class="hint" style="display:block;margin-top:-8px;margin-bottom:14px">Kode ini hanya diberikan Super Admin / developer kepada bendahara yang berwenang. Mencegah kelas iseng atau duplikat.</small>
   <button class="btn full pri" style="margin-top:4px">Buat Kelas</button>
-</form></div></section>`;
+</form>
+</div>`;
 };
-
-const hdr = () => `<header class="top np"><div class="brand">${brandLogoHtml(34)}<div><b>${h(C.name)}</b><small>${h(C.school)}</small></div></div><div class="rt"><span class="chip" id="sync-status" style="background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-bd);padding:5px 6px">${ic('check')}</span><button class="ib" data-a="theme" aria-label="Ganti tema">${ic(isDarkMode() ? 'sun' : 'moon')}</button><button class="ib" data-a="logout" aria-label="Keluar">${ic('logout')}</button></div></header>`;
-const nav = () => `<nav class="nav np"><div>${TABS[S.role].map(([k, i, l]) => `<button class="${S.tab == k ? 'on' : ''}" data-a="tab" data-k="${k}">${ic(i)}${l}</button>`).join('')}</div></nav>`;
-
-const txRow = (t, del) => `<div class="row"><div class="m"><b>${h(t.note)}</b><small>${rd(t.d)} · ${t.t == 'in' ? 'Pemasukan' : 'Pengeluaran'}${t.c ? ' · ' + h(t.c) : ''}</small></div><span class="mono ${t.t == 'in' ? 'pos' : 'neg'}" style="font-size:14px">${t.t == 'in' ? '+' : '−'}${rp(t.a)}</span>${del ? `<button class="ib" style="width:30px;height:30px" data-a="etx" data-id="${t.id}" aria-label="Edit">${ic('edit')}</button><button class="ib" style="width:30px;height:30px" data-a="dtx" data-id="${t.id}" aria-label="Hapus">${ic('trash')}</button>` : ''}</div>`;
 
 const mine = () => {
   const id = S.studentId;
@@ -2905,7 +2901,7 @@ V.about = () => {
     <div class="ab-card-head"><h3>${ic('layers')} Cara Kerja</h3></div>
     <div class="ab-steps">
       <div class="ab-step ab-press"><span class="ab-step-num">1</span><div><b>Aktivasi sekolah</b><span>Super Admin membuat sekolah di KasKelas Control dan membagikan kode sekolah ke bendahara.</span></div></div>
-      <div class="ab-step ab-press"><span class="ab-step-num">2</span><div><b>Buat kelas</b><span>Bendahara mendaftar dengan nama sekolah, kode kelas unik, dan PIN. Kode pemulihan disimpan sekali.</span></div></div>
+      <div class="ab-step ab-press"><span class="ab-step-num">2</span><div><b>Buat kelas</b><span>Bendahara memasukkan kode daftar dari Super Admin, nama sekolah, kode kelas unik, dan PIN. Kode pemulihan disimpan sekali.</span></div></div>
       <div class="ab-step ab-press"><span class="ab-step-num">3</span><div><b>Tambah siswa & walkes</b><span>Input nama siswa. Perangkat baru wajib setup PIN. Wali Kelas login dengan PIN walkes.</span></div></div>
       <div class="ab-step ab-press"><span class="ab-step-num">4</span><div><b>Catat, pantau, laporkan</b><span>Tandai iuran, catat kas masuk/keluar, lihat grafik, cetak laporan PDF kapan saja.</span></div></div>
     </div>
@@ -2914,11 +2910,16 @@ V.about = () => {
   <section class="ab-card ab-anim" style="--d:5">
     <div class="ab-card-head"><h3>${ic('shield')} Keamanan</h3></div>
     <ul class="ab-bullets">
-      <li><b>PIN terpisah</b> untuk Bendahara, Wali Kelas, dan setiap siswa.</li>
-      <li><b>Kode pemulihan</b> bendahara hanya muncul sekali saat pembuatan kelas — simpan di tempat aman.</li>
-      <li><b>Server Supabase</b> dengan enkripsi transit dan Row Level Security (RLS) di database.</li>
-      <li><b>Mode offline</b> — salinan lokal hanya di perangkat Anda; sinkron saat online.</li>
-      <li><b>Identitas unik kelas</b> (kode kelas) dikunci agar data tidak terputus dari server.</li>
+      <li><b>PIN terpisah per peran</b> — Bendahara, Wali Kelas, dan setiap siswa punya PIN sendiri. Tidak bisa saling masuk ke peran lain tanpa PIN yang benar.</li>
+      <li><b>Token sesi (kunci sementara)</b> — setelah login berhasil, server memberi token. Semua simpan/baca data memakai token, bukan PIN berulang. Token berlaku maksimal <b>7 hari</b> (diperpanjang otomatis selama app masih aktif dipakai). Logout atau ganti PIN membatalkan token lama di server.</li>
+      <li><b>Ganti PIN = sesi baru</b> — saat PIN diubah, semua token peran itu di kelas yang sama dibatalkan. Perangkat (termasuk yang sedang dipakai) harus login ulang dengan PIN baru. Ini mencegah orang yang masih memegang sesi lama tetap masuk.</li>
+      <li><b>Logout bersih</b> — keluar dari app menghapus token di HP dan meminta server menghapus token yang sama, agar sesi tidak tertinggal di perangkat bersama.</li>
+      <li><b>Kode pemulihan (RC)</b> — hanya muncul sekali saat kelas dibuat. Satu-satunya cara mereset PIN bendahara jika lupa. Simpan di tempat aman, jangan dibagikan.</li>
+      <li><b>Kode daftar kelas</b> — membuat kelas baru wajib memasukkan kode khusus dari Super Admin. Mencegah siswa membuat kelas iseng / duplikat.</li>
+      <li><b>Kode kelas dikunci</b> — identitas unik di server (login, sinkron, sesi, pemulihan). Mengubahnya akan memutus data yang sudah tersimpan.</li>
+      <li><b>Sesi berakhir vs kelas dihapus</b> — token invalid → layar "Sesi berakhir" (bisa login lagi). Kelas dihapus Super Admin → layar "Kelas dihapus oleh Branzz" (tidak bisa masuk lagi ke kelas itu).</li>
+      <li><b>Server Supabase</b> — data transit dienkripsi (HTTPS); database memakai Row Level Security (RLS).</li>
+      <li><b>Mode offline</b> — salinan lokal hanya di perangkat Anda; perubahan disinkronkan saat online kembali.</li>
     </ul>
     <div class="ab-tip-grid">
       <div class="ab-tip ab-press"><b>Jangan bagikan PIN</b><span>Termasuk ke teman sekelas atau guru, kecuali peran yang berwenang.</span></div>
@@ -2936,6 +2937,12 @@ V.about = () => {
     <details class="ab-faq"><summary>Bisa dipakai tanpa internet?</summary><p>Bisa, setelah login online minimal sekali. Transaksi dicatat lokal dan masuk antrian; saat online, antrian dikirim ke server secara otomatis.</p></details>
     <details class="ab-faq"><summary>Apakah berbayar / ada iklan?</summary><p>Tidak ada iklan. Modelnya <b>lisensi sekolah</b> (trial lalu aktif) yang dikelola Super Admin. Biaya operasional berkaitan dengan pemeliharaan server, bukan paket berulang yang memaksa beli ulang aplikasi.</p></details>
     <details class="ab-faq"><summary>Siapa yang mengontrol data sekolah?</summary><p>Super Admin lewat KasKelas Control: membuat/menonaktifkan sekolah, broadcast info, dan memantau hierarki kelas. Bendahara mengelola data kas di dalam kelasnya.</p></details>
+    <details class="ab-faq"><summary>Apa itu kode daftar kelas?</summary><p>Kode rahasia dari Super Admin / developer. Wajib diisi saat <b>Daftarkan Kelas Baru</b>. Tujuannya agar hanya bendahara berwenang yang bisa membuat kelas — siswa iseng tidak bisa menambah kelas sampah yang membingungkan daftar.</p></details>
+    <details class="ab-faq"><summary>Apa itu token sesi?</summary><p><b>Token</b> adalah kunci sementara dari server setelah login. Analoginya: PIN = KTP di resepsionis; token = kunci kamar. Setelah dapat kunci, Anda tidak perlu tunjukkan KTP terus-menerus.</p>
+      <p style="margin-top:8px"><b>Berapa lama?</b> Maksimal <b>7 hari</b> di server dan di HP. Selama app masih dipakai dan sinkron online, masa berlaku di HP diperpanjang ulang. Setelah 7 hari tidak aktif, atau token dibatalkan, harus login lagi.</p>
+      <p style="margin-top:8px"><b>Kapan token diganti / dibatalkan?</b> (1) <b>Logout</b> — token dihapus di HP dan di server. (2) <b>Ganti PIN</b> — semua token peran itu di kelas tersebut dibatalkan; login ulang dengan PIN baru. (3) <b>Kedaluwarsa</b> — lewat 7 hari tanpa perpanjangan. (4) <b>Kelas dihapus</b> Super Admin — token dan kelas tidak berlaku; muncul layar khusus, bukan sekadar sesi berakhir.</p>
+      <p style="margin-top:8px"><b>Tujuan:</b> PIN jarang dikirim, sesi bisa dicabut, peran terisolasi, dan perbedaan jelas antara "harus login lagi" vs "kelas memang sudah dihapus".</p></details>
+    <details class="ab-faq"><summary>Apa bedanya sesi berakhir vs kelas dihapus?</summary><p><b>Sesi berakhir:</b> akun/token tidak valid; kelas masih ada — Anda bisa login lagi dengan PIN. <b>Kelas dihapus:</b> Super Admin menghapus kelas dari server; data cloud hilang dan tidak bisa masuk lagi ke kelas itu.</p></details>
   </section>
 
   <section class="ab-card ab-anim" style="--d:7">
@@ -3523,14 +3530,21 @@ const A = {
   },
   forgot() { S.v = 'forgot'; render(); },
   forgot_admin() { S.v = 'forgot_admin'; render(); },
+  land() { S = { v: 'land' }; render(); },
   reg() {
     if (!getActiveSchool()) { toast('Aktifkan sekolah dulu dengan kode dari Admin', 'er'); S = { v: 'land' }; render(); return; }
     S.v = 'reg'; render();
   },
   tab(d) { S.tab = d.k; S.fq = ''; S.ft = ''; render(); if (d.k === 'home' && navigator.onLine) { const prev=JSON.stringify(getAnnouncements()); pullAnnouncements().then((items)=>{ const next=JSON.stringify(items||getAnnouncements()); if(next!==prev && S.tab==='home') render(false); }).catch(()=>{}); } },
-  logout() {
+  logout(force, reason) {
+    // force=true: tanpa konfirmasi (hapus kelas / sesi invalid)
+    if (force === true) {
+      if (reason === 'class_deleted') { showClassDeletedScreen(); return; }
+      if (reason === 'session') { showSessionExpiredScreen(); return; }
+      clearSessionHard(); closeM(); render(); return;
+    }
     ask('Apakah Anda yakin ingin keluar dari akun ini?', () => {
-      C = null; S = { v: 'land' }; clearSession(); closeM(); render();
+      clearSessionHard(); closeM(); render();
     });
   },
 
@@ -4554,6 +4568,85 @@ async function copyText(text) {
   throw new Error('Clipboard tidak tersedia');
 }
 
+
+const CLASS_REG_CODE = 'KK-REG-B7X9M2'; // kode daftar kelas — hanya untuk bendahara berwenang (dari Super Admin)
+
+let _exitGate = false; // cegah dialog berulang
+
+function clearSessionHard() {
+  try {
+    // batalkan token di server (fire-and-forget)
+    const tok = S && S.tok;
+    if (tok && tok !== 'offline' && navigator.onLine && typeof rpc === 'function') {
+      try { rpc('kk_logout', { p_token: tok }).catch(function(){}); } catch (e) {}
+    }
+    const code = C && C.code;
+    if (code) localStorage.removeItem('kas:data:' + code);
+    localStorage.removeItem('kas:session');
+    localStorage.removeItem('kas:sess');
+    localStorage.removeItem('kas:dirty');
+    localStorage.removeItem('kas:last_code');
+  } catch (e) {}
+  C = null;
+  S = { v: 'land' };
+}
+
+function showClassDeletedScreen() {
+  if (_exitGate) return;
+  _exitGate = true;
+  // hentikan poll/push
+  try { clearTimeout(pt); } catch (e) {}
+  syncPause = true;
+  busy = 0;
+  const root = document.getElementById('root') || document.body;
+  root.innerHTML = `<div style="min-height:70vh;display:flex;align-items:center;justify-content:center;padding:24px">
+    <div class="card" style="max-width:360px;width:100%;text-align:center;padding:28px 20px">
+      <div style="width:56px;height:56px;border-radius:16px;background:var(--er-bg);border:1px solid var(--er-bd);display:grid;place-items:center;margin:0 auto 16px;font-size:24px">✕</div>
+      <h3 style="margin:0 0 8px">Kelas dihapus</h3>
+      <p style="margin:0 0 6px;color:var(--tx2);font-size:14px;line-height:1.55">Kelas ini telah dihapus oleh <b>Branzz</b> (developer / Super Admin).</p>
+      <p style="margin:0 0 20px;color:var(--mu);font-size:13px;line-height:1.5">Data kelas tidak lagi tersedia di server. Anda tidak dapat masuk kembali ke kelas ini.</p>
+      <button class="btn full pri" id="btn-class-gone-exit">Keluar</button>
+    </div>
+  </div>`;
+  const btn = document.getElementById('btn-class-gone-exit');
+  if (btn) btn.onclick = function() {
+    clearSessionHard();
+    _exitGate = false;
+    closeM();
+    render();
+  };
+}
+
+function showSessionExpiredScreen() {
+  if (_exitGate) return;
+  _exitGate = true;
+  try { clearTimeout(pt); } catch (e) {}
+  syncPause = true;
+  const root = document.getElementById('root') || document.body;
+  root.innerHTML = `<div style="min-height:70vh;display:flex;align-items:center;justify-content:center;padding:24px">
+    <div class="card" style="max-width:360px;width:100%;text-align:center;padding:28px 20px">
+      <div style="width:56px;height:56px;border-radius:16px;background:var(--accent-l);border:1px solid #fde68a;display:grid;place-items:center;margin:0 auto 16px;font-size:22px">🔒</div>
+      <h3 style="margin:0 0 8px">Sesi berakhir</h3>
+      <p style="margin:0 0 20px;color:var(--tx2);font-size:14px;line-height:1.55">Token login tidak valid atau sudah kedaluwarsa. Silakan masuk lagi dengan kode kelas dan PIN Anda.</p>
+      <button class="btn full pri" id="btn-sess-exit">Masuk lagi</button>
+    </div>
+  </div>`;
+  const btn = document.getElementById('btn-sess-exit');
+  if (btn) btn.onclick = function() {
+    clearSessionHard();
+    _exitGate = false;
+    closeM();
+    render();
+  };
+}
+
+function handleAuthFailure(msg) {
+  const gone = isClassGone(msg);
+  if (gone) showClassDeletedScreen();
+  else showSessionExpiredScreen();
+}
+
+
 const isAuthError = (msg) => /sesi tidak valid|token|unauthorized|tidak ditemukan|not found|class not found|kelas tidak/i.test((msg || '').trim());
 const isClassGone = (msg) => /tidak ditemukan|not found|class not found|kelas tidak|dihapus/i.test((msg || '').trim());
 const isNetworkError = (msg) => /gagal terhubung|timeout|koneksi|network|fetch|abort/i.test(msg || '');
@@ -4599,8 +4692,7 @@ function push(force = false) {
         if (authFailCount >= 3) {
           updateSyncUI('error');
           const gone = isClassGone(e.message);
-          toast(gone ? 'Kelas dihapus oleh Super Admin. Sesi ditutup.' : 'Sesi berakhir. Login ulang.', 'er');
-          setTimeout(() => A.logout(), 1600);
+          handleAuthFailure(e.message);
         } else { setDirty(1); updateSyncUI('error'); setTimeout(() => push(), 3000); }
       } else if (/konflik/i.test(e.message)) {
         try {
@@ -4641,7 +4733,7 @@ async function pull(f, forceUI) {
       }
     }
   } catch (e) {
-    if (isAuthError(e.message) && !isNetworkError(e.message)) { const gone = isClassGone(e.message); toast(gone ? 'Kelas dihapus oleh Super Admin.' : 'Sesi berakhir', 'er'); setTimeout(() => A.logout(), 400); }
+    if (isAuthError(e.message) && !isNetworkError(e.message)) { handleAuthFailure(e.message); }
   }
 }
 
@@ -4826,6 +4918,11 @@ const F = {
     } catch (e) { toast(e.message, 'er'); }
   },
   async reg(d) {
+    const _rcIn0 = String((d && d.regcode) || '').trim().toUpperCase();
+    if (_rcIn0 !== CLASS_REG_CODE) {
+      toast('Kode daftar kelas salah atau tidak valid. Minta ke Super Admin.', 'er');
+      return;
+    }
     const code = norm(d.code);
     if (!code) return toast('Kode tidak valid', 'er');
     if (!/^\d{4,8}$/.test(d.pb)) return toast('PIN 4-8 angka', 'er');
@@ -4840,6 +4937,11 @@ const F = {
     toast('Membuat kelas...');
     const data = { name: d.name.trim(), school: expected, nominal: +d.nom || 0, start: d.start, students: [], pay: {}, tx: [], nomSnap: { 0: +d.nom || 0 } };
     try {
+      const _rcIn = String((d && d.regcode) || '').trim().toUpperCase();
+      if (_rcIn !== CLASS_REG_CODE) {
+        toast('Kode daftar kelas salah atau tidak valid. Minta ke Super Admin.', 'er');
+        return;
+      }
       const r = await rpc('kk_create', { p_code: code, p_data: data, p_pb: d.pb, p_ps: null, p_pw: null });
       if (r && (r.error || r.ok === false)) throw new Error(r.error || 'Gagal membuat kelas');
       let rc = (r && (r.rec_code || r.recovery)) || (r && r.data && (r.data.rec_code || r.data.recovery)) || '';
@@ -5093,10 +5195,16 @@ const F = {
       if (res && res.error) throw new Error(res.error);
       C.pin_b = d.pb;
       if (C.data && typeof C.data === 'object') C.data.pin_b = d.pb;
-      save(); toast('PIN diperbarui'); render(false);
+      save();
+      if (res && res.relogin) {
+        toast('PIN diperbarui. Silakan login ulang dengan PIN baru.');
+        setTimeout(function(){ clearSessionHard(); closeM(); render(); }, 600);
+      } else {
+        toast('PIN diperbarui'); render(false);
+      }
     } catch (e) {
       if ((isNetworkError(e.message) || /function|schema cache|does not exist|404/i.test(e.message)) && (C.pin_b === d.o || !C.pin_b)) {
-        C.pin_b = d.pb; save(); toast('PIN diperbarui (lokal). Jalankan SQL patch PIN di Supabase agar tersimpan di server.', 'info'); render(false);
+        C.pin_b = d.pb; save(); toast('PIN diperbarui (lokal). Jalankan SQL patch session di Supabase.', 'info'); render(false);
       } else toast(e.message, 'er');
     }
   },
@@ -5108,10 +5216,16 @@ const F = {
       if (res && res.error) throw new Error(res.error);
       C.pin_w = d.pn;
       if (C.data && typeof C.data === 'object') C.data.pin_w = d.pn;
-      save(); toast('PIN diperbarui'); render(false);
+      save();
+      if (res && res.relogin) {
+        toast('PIN diperbarui. Silakan login ulang dengan PIN baru.');
+        setTimeout(function(){ clearSessionHard(); closeM(); render(); }, 600);
+      } else {
+        toast('PIN diperbarui'); render(false);
+      }
     } catch (e) {
       if ((isNetworkError(e.message) || /function|schema cache|does not exist|404/i.test(e.message)) && (C.pin_w === d.o || !C.pin_w)) {
-        C.pin_w = d.pn; save(); toast('PIN diperbarui (lokal). Jalankan SQL patch PIN di Supabase.', 'info'); render(false);
+        C.pin_w = d.pn; save(); toast('PIN diperbarui (lokal). Jalankan SQL patch session di Supabase.', 'info'); render(false);
       } else toast(e.message, 'er');
     }
   },
@@ -5124,7 +5238,12 @@ const F = {
         const res = await rpc('kk_pin_siswa', { p_token: S.tok, p_old: d.o, p_new: d.pn });
         if (res && res.error) throw new Error(res.error);
         sd.pin = d.pn; persistLocal(); save();
-        toast('PIN diperbarui'); render(false);
+        if (res && res.relogin) {
+          toast('PIN diperbarui. Silakan login ulang dengan PIN baru.');
+          setTimeout(function(){ clearSessionHard(); closeM(); render(); }, 600);
+        } else {
+          toast('PIN diperbarui'); render(false);
+        }
         return;
       } catch (e) {
         if (!/function|does not exist|404|not found|schema cache/i.test(e.message) && !isNetworkError(e.message)) return toast(e.message, 'er');
