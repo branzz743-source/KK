@@ -2917,7 +2917,6 @@ V.about = () => {
       <li><b>Kode pemulihan (RC)</b> — hanya muncul sekali saat kelas dibuat. Satu-satunya cara mereset PIN bendahara jika lupa. Simpan di tempat aman, jangan dibagikan.</li>
       <li><b>Kode daftar kelas</b> — membuat kelas baru wajib memasukkan kode khusus dari Super Admin. Mencegah siswa membuat kelas iseng / duplikat.</li>
       <li><b>Kode kelas dikunci</b> — identitas unik di server (login, sinkron, sesi, pemulihan). Mengubahnya akan memutus data yang sudah tersimpan.</li>
-      <li><b>Sesi berakhir vs kelas dihapus</b> — token invalid → layar "Sesi berakhir" (bisa login lagi). Kelas dihapus Super Admin → layar "Kelas dihapus oleh Branzz" (tidak bisa masuk lagi ke kelas itu).</li>
       <li><b>Server Supabase</b> — data transit dienkripsi (HTTPS); database memakai Row Level Security (RLS).</li>
       <li><b>Mode offline</b> — salinan lokal hanya di perangkat Anda; perubahan disinkronkan saat online kembali.</li>
     </ul>
@@ -2942,8 +2941,7 @@ V.about = () => {
       <p style="margin-top:8px"><b>Berapa lama?</b> Maksimal <b>7 hari</b> di server dan di HP. Selama app masih dipakai dan sinkron online, masa berlaku di HP diperpanjang ulang. Setelah 7 hari tidak aktif, atau token dibatalkan, harus login lagi.</p>
       <p style="margin-top:8px"><b>Kapan token diganti / dibatalkan?</b> (1) <b>Logout</b> — token dihapus di HP dan di server. (2) <b>Ganti PIN</b> — semua token peran itu di kelas tersebut dibatalkan; login ulang dengan PIN baru. (3) <b>Kedaluwarsa</b> — lewat 7 hari tanpa perpanjangan. (4) <b>Kelas dihapus</b> Super Admin — token dan kelas tidak berlaku; muncul layar khusus, bukan sekadar sesi berakhir.</p>
       <p style="margin-top:8px"><b>Tujuan:</b> PIN jarang dikirim, sesi bisa dicabut, peran terisolasi, dan perbedaan jelas antara "harus login lagi" vs "kelas memang sudah dihapus".</p></details>
-    <details class="ab-faq"><summary>Apa bedanya sesi berakhir vs kelas dihapus?</summary><p><b>Sesi berakhir:</b> akun/token tidak valid; kelas masih ada — Anda bisa login lagi dengan PIN. <b>Kelas dihapus:</b> Super Admin menghapus kelas dari server; data cloud hilang dan tidak bisa masuk lagi ke kelas itu.</p></details>
-  </section>
+    </section>
 
   <section class="ab-card ab-anim" style="--d:7">
     <div class="ab-card-head"><h3>${ic('fileText')} Legal & Lisensi</h3></div>
@@ -3196,14 +3194,13 @@ setInterval(() => {
 
 function hdr() {
   if (!C) return '';
-  const online = navigator.onLine;
   const role = (typeof RL !== 'undefined' && RL[S.role]) ? RL[S.role] : (S.role || '');
   const sub = [role, C.school].filter(Boolean).join(' · ');
   return `<header class="top">
     <div class="brand">${logo(34)}<div><b>${h(C.name || C.code || 'KasKelas')}</b><small>${h(sub)}</small></div></div>
     <div class="rt">
-      <span class="chip" style="font-size:10px;padding:4px 8px;${online ? 'background:var(--ok-bg);color:var(--ok);border-color:var(--ok-bd)' : 'background:var(--er-bg);color:var(--er);border-color:var(--er-bd)'}">${online ? '● Live' : '○ Offline'}</span>
-      <button type="button" class="ib" data-a="theme" aria-label="Tema">${ic(isDarkMode() ? 'sun' : 'moon')}</button>
+      <button type="button" class="ib" data-a="theme" aria-label="Mode terang/gelap">${ic(isDarkMode() ? 'sun' : 'moon')}</button>
+      <button type="button" class="ib" data-a="logout" aria-label="Keluar dari akun">${ic('logout')}</button>
     </div>
   </header>`;
 }
