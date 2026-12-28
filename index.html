@@ -2912,7 +2912,7 @@ V.about = () => {
     <ul class="ab-bullets">
       <li><b>PIN terpisah per peran</b> — Bendahara, Wali Kelas, dan setiap siswa punya PIN sendiri. Tidak bisa saling masuk ke peran lain tanpa PIN yang benar.</li>
       <li><b>Token sesi (kunci sementara)</b> — setelah login berhasil, server memberi token. Semua simpan/baca data memakai token, bukan PIN berulang. Token berlaku maksimal <b>7 hari</b> (diperpanjang otomatis selama app masih aktif dipakai). Logout atau ganti PIN membatalkan token lama di server.</li>
-      <li><b>Ganti PIN = sesi baru</b> — saat PIN diubah, semua token peran itu di kelas yang sama dibatalkan. Perangkat (termasuk yang sedang dipakai) harus login ulang dengan PIN baru. Ini mencegah orang yang masih memegang sesi lama tetap masuk.</li>
+      <li><b>Ganti PIN</b> — PIN langsung diperbarui di server. Sesi Anda tetap aktif (tidak perlu login ulang). Token lama di perangkat lain tetap berlaku sampai kedaluwarsa atau logout manual.</li>
       <li><b>Logout bersih</b> — keluar dari app menghapus token di HP dan meminta server menghapus token yang sama, agar sesi tidak tertinggal di perangkat bersama.</li>
       <li><b>Kode pemulihan (RC)</b> — hanya muncul sekali saat kelas dibuat. Satu-satunya cara mereset PIN bendahara jika lupa. Simpan di tempat aman, jangan dibagikan.</li>
       <li><b>Kode daftar kelas</b> — membuat kelas baru wajib memasukkan kode khusus dari Super Admin. Mencegah siswa membuat kelas iseng / duplikat.</li>
@@ -2939,7 +2939,7 @@ V.about = () => {
     <details class="ab-faq"><summary>Apa itu kode daftar kelas?</summary><p>Kode rahasia dari Super Admin / developer. Wajib diisi saat <b>Daftarkan Kelas Baru</b>. Tujuannya agar hanya bendahara berwenang yang bisa membuat kelas — siswa iseng tidak bisa menambah kelas sampah yang membingungkan daftar.</p></details>
     <details class="ab-faq"><summary>Apa itu token sesi?</summary><p><b>Token</b> adalah kunci sementara dari server setelah login. Analoginya: PIN = KTP di resepsionis; token = kunci kamar. Setelah dapat kunci, Anda tidak perlu tunjukkan KTP terus-menerus.</p>
       <p style="margin-top:8px"><b>Berapa lama?</b> Maksimal <b>7 hari</b> di server dan di HP. Selama app masih dipakai dan sinkron online, masa berlaku di HP diperpanjang ulang. Setelah 7 hari tidak aktif, atau token dibatalkan, harus login lagi.</p>
-      <p style="margin-top:8px"><b>Kapan token diganti / dibatalkan?</b> (1) <b>Logout</b> — token dihapus di HP dan di server. (2) <b>Ganti PIN</b> — semua token peran itu di kelas tersebut dibatalkan; login ulang dengan PIN baru. (3) <b>Kedaluwarsa</b> — lewat 7 hari tanpa perpanjangan. (4) <b>Kelas dihapus</b> Super Admin — token dan kelas tidak berlaku; muncul layar khusus, bukan sekadar sesi berakhir.</p>
+      <p style="margin-top:8px"><b>Kapan token diganti / dibatalkan?</b> (1) <b>Logout</b> — token dihapus di HP dan di server. (2) <b>Kedaluwarsa</b> — lewat 7 hari tanpa aktivitas (tanpa buka app / sinkron). (3) <b>Kelas dihapus</b> oleh Super Admin — muncul layar "Kelas dihapus oleh Branzz", bukan sekadar sesi berakhir. Ganti PIN <b>tidak</b> membatalkan sesi yang sedang aktif.</p>
       <p style="margin-top:8px"><b>Tujuan:</b> PIN jarang dikirim, sesi bisa dicabut, peran terisolasi, dan perbedaan jelas antara "harus login lagi" vs "kelas memang sudah dihapus".</p></details>
     </section>
 
@@ -4647,7 +4647,7 @@ function showSessionExpiredScreen() {
     <div class="card" style="max-width:360px;width:100%;text-align:center;padding:28px 20px">
       <div style="width:56px;height:56px;border-radius:16px;background:var(--accent-l);border:1px solid #fde68a;display:grid;place-items:center;margin:0 auto 16px;font-size:22px">🔒</div>
       <h3 style="margin:0 0 8px">Sesi berakhir</h3>
-      <p style="margin:0 0 20px;color:var(--tx2);font-size:14px;line-height:1.55">Token login tidak valid atau sudah kedaluwarsa. Silakan masuk lagi dengan kode kelas dan PIN Anda.</p>
+      <p style="margin:0 0 20px;color:var(--tx2);font-size:14px;line-height:1.55">Login Anda sudah kedaluwarsa (maks. 7 hari tanpa aktivitas). Masuk lagi dengan kode kelas dan PIN.</p>
       <button class="btn full pri" id="btn-sess-exit">Masuk lagi</button>
     </div>
   </div>`;
@@ -4660,10 +4660,23 @@ function showSessionExpiredScreen() {
   };
 }
 
-function handleAuthFailure(msg) {
-  const gone = isClassGone(msg);
-  if (gone) showClassDeletedScreen();
-  else showSessionExpiredScreen();
+async function handleAuthFailure(msg) {
+  if (_exitGate) return;
+  if (isClassGone(msg)) { showClassDeletedScreen(); return; }
+  // Sesi tidak valid bisa karena token kedaluwarsa ATAU kelas dihapus (CASCADE hapus sesi).
+  // Cek apakah kelas masih ada di server.
+  if (C && C.code && navigator.onLine) {
+    try {
+      const r = await rpc('kk_list_classes');
+      const list = Array.isArray(r) ? r : ((r && (r.items || r.classes)) || []);
+      const code = String(C.code || '').toUpperCase();
+      const found = list.some(function(x) {
+        return String(x.code || x.class_code || '').toUpperCase() === code;
+      });
+      if (!found) { showClassDeletedScreen(); return; }
+    } catch (e) { /* biarkan jatuh ke sesi berakhir */ }
+  }
+  showSessionExpiredScreen();
 }
 
 
@@ -4709,9 +4722,9 @@ function push(force = false) {
     } catch (e) {
       if (isAuthError(e.message)) {
         authFailCount++;
-        if (authFailCount >= 3) {
+        // Kelas dihapus / error tegas → langsung tampilkan layar (jangan tunggu 3x)
+        if (isClassGone(e.message) || authFailCount >= 2) {
           updateSyncUI('error');
-          const gone = isClassGone(e.message);
           handleAuthFailure(e.message);
         } else { setDirty(1); updateSyncUI('error'); setTimeout(() => push(), 3000); }
       } else if (/konflik/i.test(e.message)) {
@@ -4762,6 +4775,21 @@ setInterval(() => {
   if (document.hidden) return;
   if (C && S.tok && S.tok !== 'offline' && !dirty && !busy && !syncPause) pull(false, true);
 }, 800);
+
+document.addEventListener('visibilitychange', function() {
+  if (document.hidden) return;
+  if (!navigator.onLine) return;
+  if (!C || !S.tok || S.tok === 'offline' || _exitGate) return;
+  // Cek cepat: kelas masih ada? (deteksi hapus oleh Super Admin)
+  (async function() {
+    try {
+      const r = await rpc('kk_get', { p_token: S.tok });
+      if (r && r.error) throw new Error(r.error);
+    } catch (e) {
+      if (isAuthError(e.message) && !isNetworkError(e.message)) handleAuthFailure(e.message);
+    }
+  })();
+}); // kk-vis-check
 
 const F = {
   async login(d) {
@@ -5216,12 +5244,7 @@ const F = {
       C.pin_b = d.pb;
       if (C.data && typeof C.data === 'object') C.data.pin_b = d.pb;
       save();
-      if (res && res.relogin) {
-        toast('PIN diperbarui. Silakan login ulang dengan PIN baru.');
-        setTimeout(function(){ clearSessionHard(); closeM(); render(); }, 600);
-      } else {
-        toast('PIN diperbarui'); render(false);
-      }
+      toast('PIN diperbarui'); render(false);
     } catch (e) {
       if ((isNetworkError(e.message) || /function|schema cache|does not exist|404/i.test(e.message)) && (C.pin_b === d.o || !C.pin_b)) {
         C.pin_b = d.pb; save(); toast('PIN diperbarui (lokal). Jalankan SQL patch session di Supabase.', 'info'); render(false);
@@ -5237,12 +5260,7 @@ const F = {
       C.pin_w = d.pn;
       if (C.data && typeof C.data === 'object') C.data.pin_w = d.pn;
       save();
-      if (res && res.relogin) {
-        toast('PIN diperbarui. Silakan login ulang dengan PIN baru.');
-        setTimeout(function(){ clearSessionHard(); closeM(); render(); }, 600);
-      } else {
-        toast('PIN diperbarui'); render(false);
-      }
+      toast('PIN diperbarui'); render(false);
     } catch (e) {
       if ((isNetworkError(e.message) || /function|schema cache|does not exist|404/i.test(e.message)) && (C.pin_w === d.o || !C.pin_w)) {
         C.pin_w = d.pn; save(); toast('PIN diperbarui (lokal). Jalankan SQL patch session di Supabase.', 'info'); render(false);
@@ -5258,12 +5276,7 @@ const F = {
         const res = await rpc('kk_pin_siswa', { p_token: S.tok, p_old: d.o, p_new: d.pn });
         if (res && res.error) throw new Error(res.error);
         sd.pin = d.pn; persistLocal(); save();
-        if (res && res.relogin) {
-          toast('PIN diperbarui. Silakan login ulang dengan PIN baru.');
-          setTimeout(function(){ clearSessionHard(); closeM(); render(); }, 600);
-        } else {
-          toast('PIN diperbarui'); render(false);
-        }
+        toast('PIN diperbarui'); render(false);
         return;
       } catch (e) {
         if (!/function|does not exist|404|not found|schema cache/i.test(e.message) && !isNetworkError(e.message)) return toast(e.message, 'er');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaskelas-v1-0-hdr2';
+const CACHE_NAME = 'kaskelas-v1-0-pinstay';
 
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
