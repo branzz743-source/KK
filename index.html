@@ -314,6 +314,12 @@ html[data-theme="dark"] .chip.p{background:rgba(180,83,9,.15);border-color:rgba(
 .chart-pct{display:flex;justify-content:center;gap:16px;margin-top:4px;font-size:12px;color:var(--mu);font-weight:500}
 .chart-pct b.pos{color:#16a34a}.chart-pct b.neg{color:#dc2626}
 .bc .pct{font-size:9px;color:var(--mu);line-height:1;font-weight:600}
+.bc .pct.dual{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8.5px;line-height:1.15;margin-top:2px;font-weight:600}
+.bc .pct.dual .pos{color:#16a34a}
+.bc .pct.dual .neg{color:#dc2626}
+.chart{padding-bottom:4px}
+.bc{min-width:42px}
+
 @keyframes gr{from{transform:scaleY(0)}}
 .bi{background:#16a34a}.bo{background:#dc2626;opacity:.9}
 .bc small{font-size:10.5px;color:var(--mu);font-weight:500;white-space:nowrap}
@@ -2057,27 +2063,26 @@ const mine = () => {
   const z = ss(id);
   const s = st();
   const pct = s.n ? Math.round(s.thisPaid / s.n * 100) : 0;
-  const myPay = (C.pay && C.pay[id]) || {};
   const myTx = (C.tx || []).filter(t => {
     const note = String(t.n || t.note || '').toLowerCase();
     return note.includes(String(sd.n || '').toLowerCase()) || t.sid === id || t.studentId === id;
   }).sort((a, b) => String(b.d).localeCompare(String(a.d))).slice(0, 5);
-  // fallback: show class recent tx for transparency
   const rec = myTx.length ? myTx : [...(C.tx || [])].sort((a, b) => String(b.d).localeCompare(String(a.d))).slice(0, 5);
   const first = (sd.n || '').split(' ')[0];
-  return `${licenseBannerHtml()}${annBannerHtml()}
-  <div class="hero">
+  // Tata letak sama dengan bendahara/walkes: hero → statistik (+ ring) → banner → ringkasan pribadi → grafik → transaksi
+  return `<div class="hero">
     <small>Saldo kas kelas</small>
     <div class="big" data-n="${s.saldo}"><span class="cur">Rp</span>${Math.round(s.saldo).toLocaleString('id-ID')}</div>
     <div class="meta">${h(C.name)} · ${rd(today())}</div>
   </div>
-  <div class="g2" style="margin-top:12px">
+  <div class="g2">
     <div class="stat"><small>Pemasukan</small><b class="pos">${rp(s.p + s.i)}</b></div>
     <div class="stat"><small>Pengeluaran</small><b class="neg">${rp(s.o)}</b></div>
     <div class="stat"><small>Tunggakan kelas</small><b class="${s.debt ? 'neg' : 'pos'}">${s.debt ? rp(s.debt) : 'Lunas'}</b></div>
-    <div class="stat"><small>Lunas minggu ini</small><b>${pct}% · ${s.thisPaid}/${s.n}</b></div>
+    <div class="stat"><small>Lunas minggu ini</small><div class="circle"><div class="ring" style="background:conic-gradient(var(--accent) ${pct}%, var(--bd) 0)"><span>${pct}%</span></div><b>${s.thisPaid}/${s.n}</b></div></div>
   </div>
-  <div class="card" style="margin-top:12px">
+  ${licenseBannerHtml()}${annBannerHtml()}
+  <div class="card">
     <h3 style="margin:0 0 4px">Halo, ${h(first)}</h3>
     <p class="mu" style="margin:0 0 12px;font-size:13px">Ringkasan iuranmu di kelas ini.</p>
     <div class="g2">
@@ -2088,13 +2093,7 @@ const mine = () => {
     <button class="btn full pri" style="margin-top:16px" data-a="tab" data-k="iuran">Lihat Rincian Iuran</button>
   </div>
   ${vChart()}
-  <div class="card">
-    <div class="section-title">Transaksi Terakhir</div>
-    ${rec.length ? rec.map(t => {
-      const isIn = t.t === 'in';
-      return `<div class="row"><div class="m"><b>${h(t.n || t.note || (isIn ? 'Pemasukan' : 'Pengeluaran'))}</b><small>${rd(t.d)}${t.c ? ' · ' + h(t.c) : ''}</small></div><span class="mono ${isIn ? 'pos' : 'neg'}">${isIn ? '+' : '−'}${rp(t.a)}</span></div>`;
-    }).join('') : '<p class="mu" style="text-align:center;padding:12px 0;margin:0;font-size:13px">Belum ada transaksi.</p>'}
-  </div>`;
+  <div class="card"><div class="section-title">Transaksi Terakhir</div>${rec.length ? '<div style="margin-top:4px">' + rec.map(t => txRow(t)).join('') + '</div>' : '<p class="mu" style="text-align:center;padding:16px 0;margin:0;font-size:13px">Belum ada transaksi.</p>'}</div>`;
 };
 
 function vChartM() {
@@ -2128,7 +2127,12 @@ function vChartM() {
     const hi = Math.min(100, Math.max(m[k].i ? 2 : 0, m[k].i / mx * 100));
     const ho = Math.min(100, Math.max(m[k].o ? 2 : 0, m[k].o / mx * 100));
     const label = new Date(k + '-01').toLocaleDateString('id-ID', { month: 'short' });
-    const sub = (m[k].i || m[k].o) ? `<span class="pct">${m[k].i ? Math.round(m[k].i / ((m[k].i + m[k].o) || 1) * 100) + '%' : '0%'}</span>` : `<span class="pct">—</span>`;
+    const pair = (m[k].i + m[k].o) || 1;
+    const pi = (m[k].i || m[k].o) ? Math.round(m[k].i / pair * 100) : 0;
+    const po = (m[k].i || m[k].o) ? Math.round(m[k].o / pair * 100) : 0;
+    const sub = (m[k].i || m[k].o)
+      ? `<span class="pct dual"><span class="pos">${pi}%</span><span class="neg">${po}%</span></span>`
+      : `<span class="pct dual">—</span>`;
     return `<div class="bc"><div class="bs"><i class="bi" style="height:${hi}%"></i><i class="bo" style="height:${ho}%"></i></div><small>${label}</small>${sub}</div>`;
   }).join('');
   return `<div class="card"><div class="section-title">Arus Kas Bulanan</div><small class="mu">Perbandingan pemasukan & pengeluaran</small>
@@ -2160,7 +2164,11 @@ function vChartW() {
     const hi = Math.min(100, tg ? Math.max(a ? 2 : 0, a / tg * 100) : 2);
     const ho = Math.min(100, mx ? Math.max(out ? 2 : 0, out / mx * 100) : 2);
     const pair = a + out || 1;
-    const sub = (a || out) ? `<span class="pct">${Math.round(a / pair * 100)}%</span>` : `<span class="pct">—</span>`;
+    const pi = (a || out) ? Math.round(a / pair * 100) : 0;
+    const po = (a || out) ? Math.round(out / pair * 100) : 0;
+    const sub = (a || out)
+      ? `<span class="pct dual"><span class="pos">${pi}%</span><span class="neg">${po}%</span></span>`
+      : `<span class="pct dual">—</span>`;
     return `<div class="bc"><div class="bs"><i class="bi" style="height:${hi}%"></i><i class="bo" style="height:${ho}%"></i></div><small>M${w + 1}</small>${sub}</div>`;
   }).join('');
   return `<div class="card"><div class="section-title">Arus Kas Mingguan</div><small class="mu">Iuran masuk vs pengeluaran · geser untuk minggu lain</small>
