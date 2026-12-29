@@ -305,9 +305,15 @@ html[data-theme="dark"] .chip.p{background:rgba(180,83,9,.15);border-color:rgba(
 
 /* ---------- CHART ---------- */
 .chart{display:flex;gap:8px;align-items:flex-end;height:150px;margin:20px 0 12px;padding:0 4px}
+.chart-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0 8px;padding-bottom:4px;scrollbar-width:thin}
+.chart-scroll .chart{margin:0;min-width:max-content;height:150px;padding:0 2px}
+.chart-scroll .bc{flex:0 0 40px;min-width:40px;gap:6px}
 .bc{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:8px;min-width:0}
 .bs{display:flex;gap:3px;align-items:flex-end;width:100%;height:100%;justify-content:center}
 .bs i{width:44%;max-width:18px;min-height:4px;border-radius:5px 5px 2px 2px;transform-origin:bottom;animation:gr .5s cubic-bezier(.2,.8,.3,1) both}
+.chart-pct{display:flex;justify-content:center;gap:16px;margin-top:4px;font-size:12px;color:var(--mu);font-weight:500}
+.chart-pct b.pos{color:#16a34a}.chart-pct b.neg{color:#dc2626}
+.bc .pct{font-size:9px;color:var(--mu);line-height:1;font-weight:600}
 @keyframes gr{from{transform:scaleY(0)}}
 .bi{background:#16a34a}.bo{background:#dc2626;opacity:.9}
 .bc small{font-size:10.5px;color:var(--mu);font-weight:500;white-space:nowrap}
@@ -2008,7 +2014,7 @@ const vForgotAdmin = () => `<section class="view auth"><button class="lnk" data-
 <form data-f="forgot_admin">
   <input type="hidden" name="r" value="${S.r}">
   <label class="f"><span>Kode Kelas</span><input name="code" required autocomplete="off" placeholder="XII-IPA-1" style="text-transform:uppercase"></label>
-  <label class="f"><span>Kode Pemulihan</span><input name="rec" required placeholder="RC-XXXX-XXXX" style="text-transform:uppercase;font-family:ui-monospace,monospace"></label>
+  <label class="f"><span>Kode Pemulihan ${S.r==='w'?'Wali Kelas':'Bendahara'}</span><input name="rec" required placeholder="${S.r==='w'?'RW-XXXX-XXXX':'RC-XXXX-XXXX'}" style="text-transform:uppercase;font-family:ui-monospace,monospace"></label>
   <label class="f"><span>PIN Baru (4-8 angka)</span><input name="pin" type="password" inputmode="numeric" maxlength="8" required placeholder="••••"></label>
   <button class="btn full pri" style="margin-top:4px">Reset PIN</button>
 </form></div></section>`;
@@ -2042,43 +2048,122 @@ const vReg = () => {
 
 const mine = () => {
   const id = S.studentId;
-  const sd = C.students.find(x => x.id == id);
-  if (!sd) return '';
+  const sd = (C.students || []).find(x => x.id == id);
+  if (!sd) return '<div class="card"><p class="mu">Data siswa tidak ditemukan.</p></div>';
   const z = ss(id);
-  return `${licenseBannerHtml()}${annBannerHtml()}<div class="card">
-    <h3 style="margin-bottom:2px">Halo, ${h(sd.n.split(' ')[0])}</h3>
-    <p class="mu" style="margin:0 0 16px;font-size:13px">Berikut ringkasan iuranmu.</p>
+  const s = st();
+  const pct = s.n ? Math.round(s.thisPaid / s.n * 100) : 0;
+  const myPay = (C.pay && C.pay[id]) || {};
+  const myTx = (C.tx || []).filter(t => {
+    const note = String(t.n || t.note || '').toLowerCase();
+    return note.includes(String(sd.n || '').toLowerCase()) || t.sid === id || t.studentId === id;
+  }).sort((a, b) => String(b.d).localeCompare(String(a.d))).slice(0, 5);
+  // fallback: show class recent tx for transparency
+  const rec = myTx.length ? myTx : [...(C.tx || [])].sort((a, b) => String(b.d).localeCompare(String(a.d))).slice(0, 5);
+  const first = (sd.n || '').split(' ')[0];
+  return `${licenseBannerHtml()}${annBannerHtml()}
+  <div class="hero">
+    <small>Saldo kas kelas</small>
+    <div class="big" data-n="${s.saldo}"><span class="cur">Rp</span>${Math.round(s.saldo).toLocaleString('id-ID')}</div>
+    <div class="meta">${h(C.name)} · ${rd(today())}</div>
+  </div>
+  <div class="g2" style="margin-top:12px">
+    <div class="stat"><small>Pemasukan</small><b class="pos">${rp(s.p + s.i)}</b></div>
+    <div class="stat"><small>Pengeluaran</small><b class="neg">${rp(s.o)}</b></div>
+    <div class="stat"><small>Tunggakan kelas</small><b class="${s.debt ? 'neg' : 'pos'}">${s.debt ? rp(s.debt) : 'Lunas'}</b></div>
+    <div class="stat"><small>Lunas minggu ini</small><b>${pct}% · ${s.thisPaid}/${s.n}</b></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3 style="margin:0 0 4px">Halo, ${h(first)}</h3>
+    <p class="mu" style="margin:0 0 12px;font-size:13px">Ringkasan iuranmu di kelas ini.</p>
     <div class="g2">
-      <div class="stat"><small>Total Lunas</small><b class="pos">${z.l} minggu</b></div>
-      <div class="stat"><small>Tunggakan</small><b class="${z.debt ? 'neg' : 'pos'}">${z.debt ? rp(z.debt) : 'Lunas'}</b></div>
+      <div class="stat"><small>Total lunas</small><b class="pos">${z.l} minggu</b></div>
+      <div class="stat"><small>Tunggakanmu</small><b class="${z.debt ? 'neg' : 'pos'}">${z.debt ? rp(z.debt) : 'Lunas'}</b></div>
     </div>
-    ${z.part ? `<div class="chip p" style="margin-top:12px">${z.part} minggu dengan pembayaran parsial</div>` : ''}
-    <button class="btn full pri" style="margin-top:18px" data-a="tab" data-k="iuran">Lihat Rincian Iuran</button>
+    ${z.part ? `<div class="chip p" style="margin-top:12px">${z.part} minggu parsial</div>` : ''}
+    <button class="btn full pri" style="margin-top:16px" data-a="tab" data-k="iuran">Lihat Rincian Iuran</button>
+  </div>
+  ${vChart()}
+  <div class="card">
+    <div class="section-title">Transaksi Terakhir</div>
+    ${rec.length ? rec.map(t => {
+      const isIn = t.t === 'in';
+      return `<div class="row"><div class="m"><b>${h(t.n || t.note || (isIn ? 'Pemasukan' : 'Pengeluaran'))}</b><small>${rd(t.d)}${t.c ? ' · ' + h(t.c) : ''}</small></div><span class="mono ${isIn ? 'pos' : 'neg'}">${isIn ? '+' : '−'}${rp(t.a)}</span></div>`;
+    }).join('') : '<p class="mu" style="text-align:center;padding:12px 0;margin:0;font-size:13px">Belum ada transaksi.</p>'}
   </div>`;
 };
 
 function vChartM() {
   const m = {};
   const add = (d, k, a) => { const y = String(d).slice(0, 7); (m[y] = m[y] || { i: 0, o: 0 })[k] += a; };
-  for (const s in C.pay) for (const w in C.pay[s]) add(addDaysLocal(C.start, +w * 7), 'i', +C.pay[s][w] || 0);
-  C.tx.forEach(t => add(t.d, t.t == 'in' ? 'i' : 'o', t.a));
-  const ks = Object.keys(m).sort().slice(-6);
+  // Semua bulan dari tanggal mulai kelas sampai sekarang
+  if (C && C.start) {
+    try {
+      const start = new Date(String(C.start).replace(/-/g, '/') + ' 12:00:00');
+      const end = new Date();
+      const cur = new Date(start.getFullYear(), start.getMonth(), 1);
+      const last = new Date(end.getFullYear(), end.getMonth(), 1);
+      while (cur <= last) {
+        const key = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0');
+        if (!m[key]) m[key] = { i: 0, o: 0 };
+        cur.setMonth(cur.getMonth() + 1);
+      }
+    } catch (e) {}
+  }
+  for (const s in (C.pay || {})) for (const w in C.pay[s]) add(addDaysLocal(C.start, +w * 7), 'i', +C.pay[s][w] || 0);
+  (C.tx || []).forEach(t => add(t.d, t.t == 'in' ? 'i' : 'o', t.a));
+  const ks = Object.keys(m).sort();
   if (!ks.length) return '';
   const mx = Math.max(...ks.map(k => Math.max(m[k].i, m[k].o)), 1);
-  return `<div class="card"><div class="section-title">Arus Kas Bulanan</div><small class="mu">Perbandingan pemasukan & pengeluaran</small><div class="chart">${ks.map(k => `<div class="bc"><div class="bs"><i class="bi" style="height:${Math.min(100, Math.max(2, m[k].i / mx * 100))}%"></i><i class="bo" style="height:${Math.min(100, Math.max(2, m[k].o / mx * 100))}%"></i></div><small>${new Date(k + '-01').toLocaleDateString('id-ID', { month: 'short' })}</small></div>`).join('')}</div><div class="lg2"><span><i class="bi"></i>Masuk</span><span><i class="bo"></i>Keluar</span></div></div>`;
+  const totI = ks.reduce((a, k) => a + m[k].i, 0);
+  const totO = ks.reduce((a, k) => a + m[k].o, 0);
+  const tot = totI + totO || 1;
+  const pctI = Math.round(totI / tot * 100);
+  const pctO = Math.round(totO / tot * 100);
+  const bars = ks.map(k => {
+    const hi = Math.min(100, Math.max(m[k].i ? 2 : 0, m[k].i / mx * 100));
+    const ho = Math.min(100, Math.max(m[k].o ? 2 : 0, m[k].o / mx * 100));
+    const label = new Date(k + '-01').toLocaleDateString('id-ID', { month: 'short' });
+    const sub = (m[k].i || m[k].o) ? `<span class="pct">${m[k].i ? Math.round(m[k].i / ((m[k].i + m[k].o) || 1) * 100) + '%' : '0%'}</span>` : `<span class="pct">—</span>`;
+    return `<div class="bc"><div class="bs"><i class="bi" style="height:${hi}%"></i><i class="bo" style="height:${ho}%"></i></div><small>${label}</small>${sub}</div>`;
+  }).join('');
+  return `<div class="card"><div class="section-title">Arus Kas Bulanan</div><small class="mu">Perbandingan pemasukan & pengeluaran</small>
+  <div class="chart-scroll"><div class="chart">${bars}</div></div>
+  <div class="lg2"><span><i class="bi"></i>Masuk</span><span><i class="bo"></i>Keluar</span></div>
+  <div class="chart-pct"><span>Masuk <b class="pos">${pctI}%</b></span><span>Keluar <b class="neg">${pctO}%</b></span></div>
+  </div>`;
 }
 
 function vChartW() {
-  const cw = curWk(), n = C.students.length, ws = [];
-  if (!n) return '';
-  for (let w = Math.max(0, cw - 7); w <= cw; w++) {
-    let a = 0; C.students.forEach(s => a += +((C.pay[s.id] || {})[w]) || 0);
+  const cw = curWk(), n = (C.students || []).length, ws = [];
+  // Tampilkan semua minggu dari 0 sampai minggu ini (bisa digeser)
+  const from = 0, to = Math.max(cw, 0);
+  for (let w = from; w <= to; w++) {
+    let a = 0; (C.students || []).forEach(s => a += +((C.pay[s.id] || {})[w]) || 0);
     const startStr = addDaysLocal(C.start, w * 7), endStr = addDaysLocal(C.start, (w + 1) * 7);
-    const out = C.tx.filter(t => t.t == 'out' && t.d >= startStr && t.d < endStr).reduce((s, t) => s + t.a, 0);
+    const out = (C.tx || []).filter(t => t.t == 'out' && t.d >= startStr && t.d < endStr).reduce((s, t) => s + t.a, 0);
     ws.push([w, a, out]);
   }
-  const tg = Math.max(n * (+C.nominal||0), ...ws.map(x => x[1]), 1); const mx = Math.max(tg, ...ws.map(x => x[2]), 1);
-  return `<div class="card"><div class="section-title">Arus Kas Mingguan</div><small class="mu">Iuran masuk vs pengeluaran</small><div class="chart">${ws.map(([w, a, out]) => `<div class="bc"><div class="bs"><i class="bi" style="height:${Math.min(100, tg ? Math.max(2, a / tg * 100) : 2)}%"></i><i class="bo" style="height:${Math.min(100, mx ? Math.max(2, out / mx * 100) : 2)}%"></i></div><small>M${w + 1}</small></div>`).join('')}</div><div class="lg2"><span><i class="bi"></i>Masuk</span><span><i class="bo"></i>Keluar</span></div></div>`;
+  if (!ws.length) return '';
+  const tg = Math.max(n * (+C.nominal || 0), ...ws.map(x => x[1]), 1);
+  const mx = Math.max(tg, ...ws.map(x => x[2]), 1);
+  const totI = ws.reduce((a, x) => a + x[1], 0);
+  const totO = ws.reduce((a, x) => a + x[2], 0);
+  const tot = totI + totO || 1;
+  const pctI = Math.round(totI / tot * 100);
+  const pctO = Math.round(totO / tot * 100);
+  const bars = ws.map(([w, a, out]) => {
+    const hi = Math.min(100, tg ? Math.max(a ? 2 : 0, a / tg * 100) : 2);
+    const ho = Math.min(100, mx ? Math.max(out ? 2 : 0, out / mx * 100) : 2);
+    const pair = a + out || 1;
+    const sub = (a || out) ? `<span class="pct">${Math.round(a / pair * 100)}%</span>` : `<span class="pct">—</span>`;
+    return `<div class="bc"><div class="bs"><i class="bi" style="height:${hi}%"></i><i class="bo" style="height:${ho}%"></i></div><small>M${w + 1}</small>${sub}</div>`;
+  }).join('');
+  return `<div class="card"><div class="section-title">Arus Kas Mingguan</div><small class="mu">Iuran masuk vs pengeluaran · geser untuk minggu lain</small>
+  <div class="chart-scroll" id="chart-w-scroll"><div class="chart">${bars}</div></div>
+  <div class="lg2"><span><i class="bi"></i>Masuk</span><span><i class="bo"></i>Keluar</span></div>
+  <div class="chart-pct"><span>Masuk <b class="pos">${pctI}%</b></span><span>Keluar <b class="neg">${pctO}%</b></span></div>
+  </div>`;
 }
 
 function vChart() {
@@ -2415,6 +2500,14 @@ const vSetPinW = () => `
     <label class="f"><span>PIN Baru (4-8 angka)</span><input name="pn" type="password" inputmode="numeric" maxlength="8" required></label>
     <button class="btn full pri" style="margin-top:4px">Perbarui PIN</button>
   </form>
+</div>
+<div class="card">
+  <h3 style="font-size:15px;margin-bottom:6px">Kode Pemulihan Wali Kelas</h3>
+  <p class="mu" style="font-size:12.5px;margin:0 0 12px">Kode ini khusus Wali Kelas (berbeda dari Bendahara). Simpan di tempat aman.</p>
+  <div style="display:flex;gap:8px">
+    <input value="${h(C.rec_code_w || C.recovery_w || (C.data && (C.data.rec_code_w || C.data.recovery_w)) || 'Belum tersedia — sync/login ulang')}" readonly style="font-family:ui-monospace,monospace;font-weight:600;letter-spacing:1px;text-align:center">
+    <button class="btn sm ghost" data-a="cp_rec_w">Copy</button>
+  </div>
 </div>`;
 
 const vSetS = () => `
@@ -3271,6 +3364,7 @@ function render(an = true) {
     setupScrollReveal();
   }
   if (an) scrollTo(0, 0); else scrollTo(0, y);
+  try { var _cw = document.getElementById('chart-w-scroll'); if (_cw) _cw.scrollLeft = _cw.scrollWidth; } catch (e) {}
 }
 
 function setupRepScroll() {
@@ -3822,8 +3916,17 @@ const A = {
       return;
     }
     copyText(code).then(() => toast('Kode disalin!')).catch(() => {
-      // Last resort: show selectable text so user can long-press copy
       modal(`<h3>Kode Pemulihan</h3><p style="font-size:13px;color:var(--mu);margin-bottom:10px">Tekan lama lalu salin secara manual:</p><div style="background:var(--sf2);padding:14px;border-radius:10px;text-align:center;font-family:ui-monospace,monospace;font-size:16px;font-weight:600;letter-spacing:1px;margin-bottom:14px;border:1px solid var(--bd);user-select:all;-webkit-user-select:all">${h(code)}</div><button class="btn full ghost" data-a="no">Tutup</button>`);
+    });
+  },
+  cp_rec_w() {
+    const code = (C && (C.rec_code_w || C.recovery_w)) || '';
+    if (!code || /belum/i.test(code)) {
+      toast('Kode pemulihan Wali Kelas belum tersedia', 'er');
+      return;
+    }
+    copyText(code).then(() => toast('Kode pemulihan Wali Kelas disalin')).catch(() => {
+      modal(`<h3>Kode Pemulihan Wali Kelas</h3><p style="font-size:13px;color:var(--mu);margin-bottom:10px">Tekan lama lalu salin:</p><div style="background:var(--sf2);padding:14px;border-radius:10px;text-align:center;font-family:ui-monospace,monospace;font-size:16px;font-weight:600;letter-spacing:1px;margin-bottom:14px;border:1px solid var(--bd);user-select:all">${h(code)}</div><button class="btn full ghost" data-a="no">Tutup</button>`);
     });
   },
   det(d) {
@@ -4095,6 +4198,7 @@ async function refreshActiveSchoolFromServer() {
         activationCode: res.school.activation_code || code,
         days: res.school.days
       };
+      const prevName = (getActiveSchool() || {}).name;
       setActiveSchool(sc);
       try {
         let list = getSchools();
@@ -4103,6 +4207,17 @@ async function refreshActiveSchoolFromServer() {
         else list.push({ ...sc, notes: '', createdAt: new Date().toISOString() });
         saveSchools(list);
       } catch (e) {}
+      // Sinkron nama/logo ke sesi kelas yang sedang dibuka (tanpa nunggu refresh manual)
+      if (C) {
+        const before = C.school;
+        applySchoolBrandToClass();
+        if (sc.name) C.school = sc.name;
+        if (sc.logo) C.schoolLogo = sc.logo;
+        try { persistLocal(); } catch (e) {}
+        if (before !== C.school || prevName !== sc.name) {
+          try { render(false); } catch (e) {}
+        }
+      }
       return sc;
     }
     // response aneh tanpa school
@@ -4747,7 +4862,12 @@ async function pull(f, forceUI) {
     if (f || r.ver != S.ver) {
       const changed = r.ver != S.ver;
       S.ver = r.ver;
-      C = { ...r.data, code: C.code, nominal: +r.data.nominal || 0, rec_code: C.rec_code, nomSnap: r.data.nomSnap || C.nomSnap || {} };
+      const prevSchool = C.school, prevLogo = C.schoolLogo, prevRecW = C.rec_code_w || C.recovery_w;
+      C = { ...r.data, code: C.code, nominal: +r.data.nominal || 0, rec_code: C.rec_code || r.rec_code || (r.data && r.data.rec_code) || '', rec_code_w: prevRecW || r.rec_code_w || (r.data && (r.data.rec_code_w || r.data.recovery_w)) || '', nomSnap: r.data.nomSnap || C.nomSnap || {} };
+      // Nama sekolah dari Super Admin menang vs data kelas lama
+      applySchoolBrandToClass();
+      if (!C.school && prevSchool) C.school = prevSchool;
+      if (!C.schoolLogo && prevLogo) C.schoolLogo = prevLogo;
       persistLocal(); refreshSession();
       // Update UI langsung tanpa refresh halaman
       if (forceUI || changed) {
@@ -4818,7 +4938,7 @@ const F = {
         let classCode = r.class_code || code;
         S = { role: r.role, tab: 'home', tok: r.token, ver: r.ver, studentId: r.student_id };
         sv('kas:last_code', classCode);
-        C = { ...r.data, code: classCode, nominal: +r.data.nominal || 0, rec_code: r.rec_code || (r.data && (r.data.rec_code || r.data.recovery)) || '', nomSnap: r.data.nomSnap || { 0: +r.data.nominal || 0 } };
+        C = { ...r.data, code: classCode, nominal: +r.data.nominal || 0, rec_code: r.rec_code || (r.data && (r.data.rec_code || r.data.recovery)) || '', rec_code_w: r.rec_code_w || (r.data && (r.data.rec_code_w || r.data.recovery_w)) || '', recovery_w: r.recovery_w || (r.data && r.data.recovery_w) || '', nomSnap: r.data.nomSnap || { 0: +r.data.nominal || 0 } };
         // Pulihkan perubahan offline yang belum tersinkron (dirty)
         let restoredOffline = false;
         try {
@@ -4997,10 +5117,20 @@ const F = {
         rc = 'RC-' + Math.random().toString(16).slice(2,6).toUpperCase() + '-' + Math.random().toString(16).slice(2,6).toUpperCase();
       }
       data.pin_b = d.pb; data.pin_w = null; data.rec_code = rc; data.recovery = rc;
-      C = { ...data, code, nominal: +data.nominal, rec_code: rc, recovery: rc };
+      const rcw = 'RW-' + Math.random().toString(16).slice(2,6).toUpperCase() + '-' + Math.random().toString(16).slice(2,6).toUpperCase();
+      data.rec_code_w = rcw; data.recovery_w = rcw;
+      C = { ...data, code, nominal: +data.nominal, rec_code: rc, recovery: rc, rec_code_w: rcw, recovery_w: rcw };
       S = { role: 'b', tab: 'home', tok: (r && r.token) || 'offline', ver: (r && r.ver) || 1 };
       saveSession(); persistLocal(); enter();
-      modal(`<h3 style="color:var(--ok)">Kelas Dibuat</h3><p>Simpan Kode Pemulihan:</p><div style="background:var(--sf2);padding:14px;border-radius:10px;text-align:center;font-family:ui-monospace,monospace;font-size:16px;font-weight:600;letter-spacing:1px;margin-bottom:14px;border:1px solid var(--bd)">${h(rc)}</div><button class="btn full pri" data-a="cp_rec">Salin</button><button class="btn full ghost" style="margin-top:6px" data-a="no">Tutup</button>`);
+      modal(`<h3 style="color:var(--ok)">Kelas Dibuat</h3>
+      <p style="font-size:13px;margin:0 0 8px">Simpan kedua kode pemulihan:</p>
+      <small class="mu">Bendahara</small>
+      <div style="background:var(--sf2);padding:12px;border-radius:10px;text-align:center;font-family:ui-monospace,monospace;font-size:15px;font-weight:600;letter-spacing:1px;margin:4px 0 12px;border:1px solid var(--bd)">${h(rc)}</div>
+      <small class="mu">Wali Kelas</small>
+      <div style="background:var(--sf2);padding:12px;border-radius:10px;text-align:center;font-family:ui-monospace,monospace;font-size:15px;font-weight:600;letter-spacing:1px;margin:4px 0 14px;border:1px solid var(--bd)">${h(rcw)}</div>
+      <button class="btn full pri" data-a="cp_rec">Salin kode Bendahara</button>
+      <button class="btn full ghost" style="margin-top:6px" data-a="cp_rec_w">Salin kode Wali Kelas</button>
+      <button class="btn full ghost" style="margin-top:6px" data-a="no">Tutup</button>`);
     } catch (e) {
       const msg = (e && e.message) ? e.message : String(e);
       // Hanya mode offline jika benar-benar tidak ada jaringan
@@ -5557,7 +5687,10 @@ setTimeout(() => { const s = $('#splash'); if (s) { s.classList.add('out'); setT
         return;
       }
       const after = JSON.stringify({p:sc.plan,s:sc.status,e:sc.expires,n:sc.name,l:!!sc.logo});
-      if (S && (S.v === 'land' || !S.role) && before !== after) render();
+      if (before !== after) {
+        if (C && sc && sc.name) { C.school = sc.name; if (sc.logo) C.schoolLogo = sc.logo; try { persistLocal(); } catch(e) {} }
+        try { render(false); } catch (e) {}
+      }
     } catch(e) {}
   }
   window.__refreshSchool = _tryRefreshSchool;
@@ -5569,10 +5702,18 @@ setTimeout(() => { const s = $('#splash'); if (s) { s.classList.add('out'); setT
   // cek ulang tiap 15 detik saat di beranda / login
   setInterval(() => {
     if (!navigator.onLine) return;
-    if (S && (S.v === 'land' || S.v === 'login' || S.v === 'reg' || !S.role)) _tryRefreshSchool(false);
+    _tryRefreshSchool(false);
   }, 15000);
 })();
 
+
+// geser grafik mingguan ke minggu terbaru
+setTimeout(function(){
+  try {
+    var el = document.getElementById('chart-w-scroll');
+    if (el) el.scrollLeft = el.scrollWidth;
+  } catch (e) {}
+}, 30);
 </script>
 </body>
 </html>
