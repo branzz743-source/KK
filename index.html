@@ -280,7 +280,7 @@ html[data-theme="dark"] .chip.p{background:rgba(180,83,9,.15);border-color:rgba(
 #splash h1{font-size:34px;font-weight:600;color:var(--tx);margin:16px 0 0;letter-spacing:-1px;font-family:'Fraunces',serif}
 #splash p{margin:0;color:var(--mu);font-weight:400;font-size:14px}
 .bar{width:140px;height:3px;background:var(--sf2);border-radius:3px;overflow:hidden;margin-top:16px}
-.bar i{display:block;height:100%;width:0;background:var(--accent);animation:ld 1.4s .2s cubic-bezier(.4,0,.2,1) forwards}
+.bar i{display:block;height:100%;width:0;background:var(--accent);animation:ld 2.2s .15s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes ld{to{width:100%}}
 
 /* ---------- LANDING ---------- */
@@ -1798,10 +1798,14 @@ const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="current
 const icw = n => `<svg viewBox="0 0 24 24" fill="currentColor" style="width:15px;height:15px"><path d="${I[n]}"/></svg>`;
 
 const isDarkMode = () => {
-  const t = document.documentElement.dataset.theme;
-  if (t === 'dark') return true;
-  if (t === 'light') return false;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+  try {
+    const t = (document.documentElement && document.documentElement.dataset && document.documentElement.dataset.theme) || '';
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+  } catch (e) {}
+  try {
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  } catch (e) { return false; }
 };
 
 const LOGO = {
@@ -2263,6 +2267,24 @@ function vIuran() {
 
   return `<div class="card"><div class="rowh" style="margin:0"><div class="section-title" style="margin-bottom:0">Iuran Mingguan</div>${waBlastBtn}</div><small class="mu" style="display:block;margin-top:4px">${rp(C.nominal)} / minggu · mulai ${rd(C.start)}</small></div>
   ${C.students.length ? `<input data-q placeholder="Cari nama siswa..." class="np" style="margin-bottom:10px" value="${h(S.fq || '')}" oninput="applySearch(this.value)"><div class="gw" id="gw"><table><thead><tr><th>Nama / Aksi</th>${head}<th>Tunggakan</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="card"><div class="empty-state"><b>Belum ada siswa</b><span style="font-size:13px">Tambahkan siswa di tab Siswa</span></div></div>`}`;
+}
+
+
+function txRow(t, canEdit) {
+  if (!t) return '';
+  const isIn = t.t === 'in';
+  const note = t.n || t.note || (isIn ? 'Pemasukan' : 'Pengeluaran');
+  const cat = t.c ? ' · ' + h(t.c) : '';
+  const amt = (isIn ? '+' : '−') + rp(t.a);
+  const actions = canEdit
+    ? `<button class="ib" style="width:32px;height:32px" data-a="etx" data-id="${h(t.id)}" aria-label="Ubah">${ic('edit')}</button>
+       <button class="ib" style="width:32px;height:32px" data-a="dtx" data-id="${h(t.id)}" aria-label="Hapus">${ic('trash')}</button>`
+    : '';
+  return `<div class="row">
+    <div class="m"><b>${h(note)}</b><small>${rd(t.d)}${cat}</small></div>
+    <span class="mono ${isIn ? 'pos' : 'neg'}" style="margin-right:4px">${amt}</span>
+    ${actions}
+  </div>`;
 }
 
 function vTx() {
@@ -5644,28 +5666,50 @@ if (!savedCode) {
   } catch (e) {}
 }
 
-if (savedSession && savedCode) {
-  const localData = ld('kas:data:' + savedCode);
-  if (localData) {
-    C = { ...localData, code: savedCode, nominal: +localData.nominal || 0, rec_code: localData.rec_code || localData.recovery || '', nomSnap: localData.nomSnap || {} };
-    S = { role: savedSession.role, tab: 'home', tok: savedSession.tok, ver: savedSession.ver, studentId: savedSession.studentId };
-    render();
-    if (dirty === 1) setTimeout(() => updateSyncUI('error'), 100);
-    setTimeout(() => {
-      if (navigator.onLine && S.role === 'b' && S.tok && S.tok !== 'offline' && dirty === 1) {
-        toast('Sinkron perubahan offline...', 'info');
-        push(true);
-        setTimeout(() => {
-          if (!dirty) pull(true, true).then(() => { refreshSession(); if (S.tab === 'home') render(false); }).catch(() => {});
-        }, 2500);
-      } else {
-        pull(true, true).then(() => { refreshSession(); if (S.tab === 'home') render(false); }).catch(() => {});
-      }
-    }, 500);
-  } else render();
-} else render();
+function dismissSplash() {
+  try {
+    const s = document.getElementById('splash');
+    if (!s) return;
+    s.classList.add('out');
+    setTimeout(() => { try { s.remove(); } catch (e) {} }, 500);
+  } catch (e) {}
+}
 
-setTimeout(() => { const s = $('#splash'); if (s) { s.classList.add('out'); setTimeout(() => s.remove(), 900); } }, 2500);
+try {
+  if (savedSession && savedCode) {
+    const localData = ld('kas:data:' + savedCode);
+    if (localData) {
+      C = { ...localData, code: savedCode, nominal: +localData.nominal || 0, rec_code: localData.rec_code || localData.recovery || '', rec_code_w: localData.rec_code_w || localData.recovery_w || '', nomSnap: localData.nomSnap || {} };
+      S = { role: savedSession.role, tab: 'home', tok: savedSession.tok, ver: savedSession.ver, studentId: savedSession.studentId };
+      try { render(); } catch (e) { console.error('render', e); try { S = { v: 'land' }; C = null; render(); } catch (e2) {} }
+      if (dirty === 1) setTimeout(() => { try { updateSyncUI('error'); } catch (e) {} }, 100);
+      setTimeout(() => {
+        try {
+          if (navigator.onLine && S.role === 'b' && S.tok && S.tok !== 'offline' && dirty === 1) {
+            toast('Sinkron perubahan offline...', 'info');
+            push(true);
+            setTimeout(() => {
+              if (!dirty) pull(true, true).then(() => { refreshSession(); if (S.tab === 'home') render(false); }).catch(() => {});
+            }, 2500);
+          } else if (navigator.onLine && S.tok && S.tok !== 'offline') {
+            pull(true, true).then(() => { refreshSession(); if (S.tab === 'home') render(false); }).catch(() => {});
+          }
+        } catch (e) {}
+      }, 500);
+    } else {
+      try { render(); } catch (e) { console.error(e); }
+    }
+  } else {
+    try { render(); } catch (e) { console.error(e); }
+  }
+} catch (e) {
+  console.error('boot', e);
+  try { S = { v: 'land' }; C = null; render(); } catch (e2) {}
+}
+
+// Tutup splash setelah progress bar selesai (~2.4s)
+setTimeout(dismissSplash, 2500);
+setTimeout(dismissSplash, 4000); // cadangan
 
 /* refresh school brand/plan from server when online — force lock if deleted */
 (function(){

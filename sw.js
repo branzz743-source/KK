@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaskelas-v1-0-fix-syntax';
+const CACHE_NAME = 'kaskelas-v1-0-txrow-splash';
 
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
