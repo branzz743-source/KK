@@ -4846,8 +4846,15 @@ async function handleAuthFailure(msg) {
 }
 
 
-const isAuthError = (msg) => /sesi tidak valid|token|unauthorized|tidak ditemukan|not found|class not found|kelas tidak/i.test((msg || '').trim());
-const isClassGone = (msg) => /tidak ditemukan|not found|class not found|kelas tidak|dihapus/i.test((msg || '').trim());
+// Hanya error sesi/token yang jelas — jangan tangkap pesan umum "tidak ditemukan"
+const isAuthError = (msg) => {
+  const m = String(msg || '').trim().toLowerCase();
+  if (!m) return false;
+  if (/sesi tidak valid|unauthorized|jwt|invalid token|token (kadaluarsa|kedaluwarsa|tidak valid|expired)/i.test(m)) return true;
+  // "kelas tidak ditemukan" saat sudah login = kemungkinan kelas dihapus, ditangani isClassGone
+  return false;
+};
+const isClassGone = (msg) => /kelas tidak ditemukan|class not found|kelas dihapus|telah dihapus|dihapus oleh/i.test((msg || '').trim());
 const isNetworkError = (msg) => /gagal terhubung|timeout|koneksi|network|fetch|abort/i.test(msg || '');
 
 let pt, busy = 0, dirty = 0, syncPause = false, authFailCount = 0;
@@ -5028,6 +5035,7 @@ const F = {
         if (S.r === 'b') C.pin_b = d.pin;
         if (S.r === 'w') C.pin_w = d.pin;
         if (S.r === 's') { const std = C.students.find(x => x.id === r.student_id); if (std) std.pin = d.pin; }
+        authFailCount = 0; _exitGate = false; syncPause = false;
         saveSession(); persistLocal(); enter();
         if (restoredOffline && navigator.onLine) {
           toast('Memulihkan perubahan offline...', 'info');

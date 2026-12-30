@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaskelas-v1-0-chart-offline-fix';
+const CACHE_NAME = 'kaskelas-v1-0-session-auth-fix';
 
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 
