@@ -314,11 +314,20 @@ html[data-theme="dark"] .chip.p{background:rgba(180,83,9,.15);border-color:rgba(
 .chart-pct{display:flex;justify-content:center;gap:16px;margin-top:4px;font-size:12px;color:var(--mu);font-weight:500}
 .chart-pct b.pos{color:#16a34a}.chart-pct b.neg{color:#dc2626}
 .bc .pct{font-size:9px;color:var(--mu);line-height:1;font-weight:600}
-.bc .pct.dual{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8.5px;line-height:1.15;margin-top:2px;font-weight:600}
+
+.bs{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:100%;width:100%}
+.bs .bi,.bs .bo{width:12px;border-radius:4px 4px 2px 2px;min-height:2px}
+.pct-row{display:flex;justify-content:center;gap:3px;width:100%;font-size:8.5px;font-weight:700;line-height:1;margin-top:4px}
+.pct-row .pos{color:#16a34a;width:14px;text-align:center}
+.pct-row .neg{color:#dc2626;width:14px;text-align:center}
+.bc .pct.dual{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;font-size:8.5px;line-height:1.1;margin-top:3px;font-weight:600;min-height:12px}
 .bc .pct.dual .pos{color:#16a34a}
 .bc .pct.dual .neg{color:#dc2626}
 .chart{padding-bottom:4px}
-.bc{min-width:42px}
+.bc{min-width:48px}
+.chart-scroll .chart{justify-content:center}
+.chart-scroll.is-overflow .chart{justify-content:flex-start}
+.chart-scroll .bc{flex:0 0 48px;min-width:48px}
 
 @keyframes gr{from{transform:scaleY(0)}}
 .bi{background:#16a34a}.bo{background:#dc2626;opacity:.9}
@@ -2131,9 +2140,9 @@ function vChartM() {
     const pi = (m[k].i || m[k].o) ? Math.round(m[k].i / pair * 100) : 0;
     const po = (m[k].i || m[k].o) ? Math.round(m[k].o / pair * 100) : 0;
     const sub = (m[k].i || m[k].o)
-      ? `<span class="pct dual"><span class="pos">${pi}%</span><span class="neg">${po}%</span></span>`
-      : `<span class="pct dual">—</span>`;
-    return `<div class="bc"><div class="bs"><i class="bi" style="height:${hi}%"></i><i class="bo" style="height:${ho}%"></i></div><small>${label}</small>${sub}</div>`;
+      ? `<div class="pct-row"><span class="pos">${pi}%</span><span class="neg">${po}%</span></div>`
+      : `<div class="pct-row"><span>—</span></div>`;
+    return `<div class="bc"><div class="bs"><i class="bi" style="height:${hi}%"></i><i class="bo" style="height:${ho}%"></i></div>${sub}<small>${label}</small></div>`;
   }).join('');
   return `<div class="card"><div class="section-title">Arus Kas Bulanan</div><small class="mu">Perbandingan pemasukan & pengeluaran</small>
   <div class="chart-scroll"><div class="chart">${bars}</div></div>
@@ -2167,9 +2176,9 @@ function vChartW() {
     const pi = (a || out) ? Math.round(a / pair * 100) : 0;
     const po = (a || out) ? Math.round(out / pair * 100) : 0;
     const sub = (a || out)
-      ? `<span class="pct dual"><span class="pos">${pi}%</span><span class="neg">${po}%</span></span>`
-      : `<span class="pct dual">—</span>`;
-    return `<div class="bc"><div class="bs"><i class="bi" style="height:${hi}%"></i><i class="bo" style="height:${ho}%"></i></div><small>M${w + 1}</small>${sub}</div>`;
+      ? `<div class="pct-row"><span class="pos">${pi}%</span><span class="neg">${po}%</span></div>`
+      : `<div class="pct-row"><span>—</span></div>`;
+    return `<div class="bc"><div class="bs"><i class="bi" style="height:${hi}%"></i><i class="bo" style="height:${ho}%"></i></div>${sub}<small>M${w + 1}</small></div>`;
   }).join('');
   return `<div class="card"><div class="section-title">Arus Kas Mingguan</div><small class="mu">Iuran masuk vs pengeluaran · geser untuk minggu lain</small>
   <div class="chart-scroll" id="chart-w-scroll"><div class="chart">${bars}</div></div>
@@ -3394,7 +3403,19 @@ function render(an = true) {
     setupScrollReveal();
   }
   if (an) scrollTo(0, 0); else scrollTo(0, y);
-  try { var _cw = document.getElementById('chart-w-scroll'); if (_cw) _cw.scrollLeft = _cw.scrollWidth; } catch (e) {}
+  try {
+    document.querySelectorAll('.chart-scroll').forEach(function(el){
+      var ch = el.querySelector('.chart');
+      if (!ch) return;
+      if (ch.scrollWidth > el.clientWidth + 8) {
+        el.classList.add('is-overflow');
+        if (el.id === 'chart-w-scroll') el.scrollLeft = el.scrollWidth;
+      } else {
+        el.classList.remove('is-overflow');
+        el.scrollLeft = 0;
+      }
+    });
+  } catch (e) {}
 }
 
 function setupRepScroll() {
@@ -4218,7 +4239,7 @@ async function refreshActiveSchoolFromServer() {
       }
       const sc = {
         id: res.school.id,
-        name: res.school.name,
+        name: String(res.school.name || '').replace(/\s+/g, ' ').trim(),
         contact: res.school.contact || '',
         status: st,
         plan: res.school.plan || 'dasar',
@@ -4268,7 +4289,7 @@ async function activateSchoolByCode(code) {
     if (res && res.ok && res.school) {
       const sc = {
         id: res.school.id,
-        name: res.school.name,
+        name: String(res.school.name || '').replace(/\s+/g, ' ').trim(),
         contact: res.school.contact || '',
         status: res.school.status || 'active',
         plan: res.school.plan || 'dasar',
@@ -4475,7 +4496,7 @@ function annBannerHtml() {
     ${items.map(a => `<div style="padding:10px 0;border-bottom:1px solid var(--bd)">
       <small style="color:var(--accent);font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.04em">${h(a.kind||'info')}</small>
       <b style="display:block;font-size:14px;margin:4px 0 2px">${h(a.title)}</b>
-      <p class="mu" style="margin:0;font-size:13px;line-height:1.45;color:var(--tx2)">${h(a.body||'')}</p>
+      <p class="mu" style="margin:0;font-size:13px;line-height:1.45;color:var(--tx2);white-space:pre-wrap;word-break:break-word">${h(a.body||'')}</p>
     </div>`).join('')}
   </div>`;
 }
@@ -4878,7 +4899,13 @@ function push(force = false) {
           if (res2.ver) S.ver = res2.ver;
           setDirty(0); updateSyncUI('ok');
         } catch (err2) { updateSyncUI('error'); setDirty(1); }
-      } else { toast(e.message, 'er'); updateSyncUI('error'); setDirty(1); }
+      } else if (isNetworkError(e.message) || !navigator.onLine) {
+        persistLocal(); setDirty(1); updateSyncUI('error');
+        toast('Perubahan disimpan. Akan disinkronkan saat kembali online.', 'info');
+      } else {
+        persistLocal(); setDirty(1); updateSyncUI('error');
+        toast('Perubahan disimpan. Akan disinkronkan saat kembali online.', 'info');
+      }
     }
     busy = 0;
     setTimeout(() => { syncPause = false; }, 3000);
@@ -4951,6 +4978,10 @@ const F = {
       // SELALU kirim kode kelas (bukan nama siswa). Nama siswa lewat p_name.
       try {
         const payload = { p_code: code, p_pin: d.pin || '', p_role: S.r };
+        try {
+          const asch = getActiveSchool && getActiveSchool();
+          if (asch && asch.id) payload.p_school_id = asch.id;
+        } catch (e) {}
         if (S.r === 's') payload.p_name = name;
         const r = await rpc('kk_login', payload);
         if (r && (r.error || r.ok === false) && !r.need_setup && !r.need_setup_siswa) {
@@ -5052,10 +5083,26 @@ const F = {
       toast('Menyimpan...');
       const res = await rpc('kk_setup_walikelas', { p_code: d.code, p_new_pin: d.pin });
       if (res.error) throw new Error(res.error);
-      const localData = ld('kas:data:' + d.code);
-      if (localData) { localData.pin_w = d.pin; sv('kas:data:' + d.code, localData); }
-      toast('PIN dibuat!'); closeM();
-      setTimeout(() => { F.login({ code: d.code, pin: d.pin }); }, 1000);
+      const localData = ld('kas:data:' + d.code) || {};
+      localData.pin_w = d.pin;
+      const rcw = (res && (res.recovery_w || res.rec_code_w)) || localData.rec_code_w || localData.recovery_w || '';
+      if (rcw) { localData.rec_code_w = rcw; localData.recovery_w = rcw; }
+      sv('kas:data:' + d.code, localData);
+      closeM();
+      if (rcw) {
+        modal(`<h3 style="color:var(--ok)">PIN Wali Kelas siap</h3>
+          <p style="font-size:13px;margin:0 0 8px">Simpan kode pemulihan <b>Wali Kelas</b> ini (rahasia, hanya sekali ditampilkan):</p>
+          <div style="background:var(--sf2);padding:12px;border-radius:10px;text-align:center;font-family:ui-monospace,monospace;font-size:15px;font-weight:600;letter-spacing:1px;margin:4px 0 14px;border:1px solid var(--bd)">${h(rcw)}</div>
+          <button class="btn full pri" data-a="cp_rec_w">Salin kode Wali Kelas</button>
+          <button class="btn full ghost" style="margin-top:6px" data-a="no">Lanjut masuk</button>`);
+        // after close, login
+        const _code = d.code, _pin = d.pin;
+        const _prevNo = A.no;
+        A.no = function(){ closeM(); setTimeout(() => F.login({ code: _code, pin: _pin }), 300); };
+      } else {
+        toast('PIN dibuat!');
+        setTimeout(() => { F.login({ code: d.code, pin: d.pin }); }, 800);
+      }
     } catch (e) { toast(e.message, 'er'); }
   },
   async setup_siswa(d) {
@@ -5153,13 +5200,10 @@ const F = {
       S = { role: 'b', tab: 'home', tok: (r && r.token) || 'offline', ver: (r && r.ver) || 1 };
       saveSession(); persistLocal(); enter();
       modal(`<h3 style="color:var(--ok)">Kelas Dibuat</h3>
-      <p style="font-size:13px;margin:0 0 8px">Simpan kedua kode pemulihan:</p>
-      <small class="mu">Bendahara</small>
-      <div style="background:var(--sf2);padding:12px;border-radius:10px;text-align:center;font-family:ui-monospace,monospace;font-size:15px;font-weight:600;letter-spacing:1px;margin:4px 0 12px;border:1px solid var(--bd)">${h(rc)}</div>
-      <small class="mu">Wali Kelas</small>
-      <div style="background:var(--sf2);padding:12px;border-radius:10px;text-align:center;font-family:ui-monospace,monospace;font-size:15px;font-weight:600;letter-spacing:1px;margin:4px 0 14px;border:1px solid var(--bd)">${h(rcw)}</div>
+      <p style="font-size:13px;margin:0 0 8px">Simpan kode pemulihan <b>Bendahara</b> (rahasia). Kode Wali Kelas hanya ditampilkan saat setup pertama Walkes.</p>
+      <small class="mu">Kode Pemulihan Bendahara</small>
+      <div style="background:var(--sf2);padding:12px;border-radius:10px;text-align:center;font-family:ui-monospace,monospace;font-size:15px;font-weight:600;letter-spacing:1px;margin:4px 0 14px;border:1px solid var(--bd)">${h(rc)}</div>
       <button class="btn full pri" data-a="cp_rec">Salin kode Bendahara</button>
-      <button class="btn full ghost" style="margin-top:6px" data-a="cp_rec_w">Salin kode Wali Kelas</button>
       <button class="btn full ghost" style="margin-top:6px" data-a="no">Tutup</button>`);
     } catch (e) {
       const msg = (e && e.message) ? e.message : String(e);
