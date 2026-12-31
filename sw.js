@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kaskelas-v1-0-session-auth-fix';
+const CACHE_NAME = 'kaskelas-v1-0-ui-suspend-fix';
 
 const CORE_ASSETS = ['./', './index.html', './manifest.json'];
 

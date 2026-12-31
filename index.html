@@ -1942,6 +1942,25 @@ const vLand = () => {
   let revoked = null;
   try { revoked = JSON.parse(localStorage.getItem('kas:school_revoked') || 'null'); } catch (e) {}
   if (!sch && revoked && revoked.name) {
+    const reason = String(revoked.reason || '').toLowerCase();
+    const isSuspend = /tangguh|suspend|off|expired|nonaktif|ditangguhkan/.test(reason);
+    if (isSuspend) {
+      return `<section class="view land">
+<div class="brandmark">${logo(80)}</div>
+<h1 style="font-size:20px">Sekolah ditangguhkan</h1>
+<div class="card" style="text-align:left;margin:16px 0;border-color:rgba(245,158,11,.4)">
+  <b style="color:#b45309">Akses sementara dinonaktifkan</b>
+  <p class="mu" style="margin-top:10px;line-height:1.55;font-size:13.5px">
+    Sekolah <b>${h(revoked.name)}</b> sedang <b>ditangguhkan</b> oleh Super Admin.
+    Data kelas tetap aman di server, tetapi login dan sinkron dinonaktifkan sampai status dikembalikan ke Aktif/Trial.
+  </p>
+  <p class="mu" style="margin-top:8px;line-height:1.5;font-size:12.5px">
+    Hubungi admin sekolah atau Super Admin (Branzz) untuk mengaktifkan kembali.
+  </p>
+</div>
+<button type="button" class="btn pri full" data-a="school_revoked_ok" style="border-radius:14px">Mengerti</button>
+</section>`;
+    }
     return `<section class="view land">
 <div class="brandmark">${logo(80)}</div>
 <h1 style="font-size:20px">Sekolah tidak tersedia</h1>
@@ -1960,7 +1979,7 @@ const vLand = () => {
     : `<div class="brandmark" data-a="sa_secret_tap" style="cursor:pointer">${logo(80)}</div>`;
   const title = sch ? h(sch.name) : 'KasKelas';
   const tag = sch
-    ? `App sekolah · KasKelas · ${(sch.plan||'dasar').toUpperCase()}${sch.status && sch.status!=='active' ? ' · ' + String(sch.status).toUpperCase() : ''}${sch.expires ? ' · s/d ' + rd(String(sch.expires).slice(0,10)) : ''}`
+    ? `App sekolah · KasKelas${sch.expires ? ' · s/d ' + rd(String(sch.expires).slice(0,10)) : ''}`
     : 'Uang kas kelas yang rapi, transparan, dan mudah dipantau.';
   return `<section class="view land">
 ${sch ? `<div style="cursor:pointer" data-a="sa_secret_tap">${brandLogo}</div>` : brandLogo}
@@ -2140,8 +2159,8 @@ function vChartM() {
     const pi = (m[k].i || m[k].o) ? Math.round(m[k].i / pair * 100) : 0;
     const po = (m[k].i || m[k].o) ? Math.round(m[k].o / pair * 100) : 0;
     const sub = (m[k].i || m[k].o)
-      ? `<div class="pct-row"><span class="pos">${pi}%</span><span class="neg">${po}%</span></div>`
-      : `<div class="pct-row"><span>—</span></div>`;
+      ? `<div class="pct-row"><span class="pos">${pi > 0 ? pi + '%' : '—'}</span><span class="neg">${po > 0 ? po + '%' : '—'}</span></div>`
+      : `<div class="pct-row"><span class="mu">—</span></div>`;
     return `<div class="bc"><div class="bs"><i class="bi" style="height:${hi}%"></i><i class="bo" style="height:${ho}%"></i></div>${sub}<small>${label}</small></div>`;
   }).join('');
   return `<div class="card"><div class="section-title">Arus Kas Bulanan</div><small class="mu">Perbandingan pemasukan & pengeluaran</small>
@@ -2176,8 +2195,8 @@ function vChartW() {
     const pi = (a || out) ? Math.round(a / pair * 100) : 0;
     const po = (a || out) ? Math.round(out / pair * 100) : 0;
     const sub = (a || out)
-      ? `<div class="pct-row"><span class="pos">${pi}%</span><span class="neg">${po}%</span></div>`
-      : `<div class="pct-row"><span>—</span></div>`;
+      ? `<div class="pct-row"><span class="pos">${pi > 0 ? pi + '%' : '—'}</span><span class="neg">${po > 0 ? po + '%' : '—'}</span></div>`
+      : `<div class="pct-row"><span class="mu">—</span></div>`;
     return `<div class="bc"><div class="bs"><i class="bi" style="height:${hi}%"></i><i class="bo" style="height:${ho}%"></i></div>${sub}<small>M${w + 1}</small></div>`;
   }).join('');
   return `<div class="card"><div class="section-title">Arus Kas Mingguan</div><small class="mu">Iuran masuk vs pengeluaran · geser untuk minggu lain</small>
@@ -3021,8 +3040,8 @@ V.about = () => {
       <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('fileText')}</div><div><b>Laporan & PDF</b><span>Rekap saldo, pemasukan, pengeluaran, dan siswa — siap cetak atau unduh kapan saja.</span></div></div>
       <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('whatsapp')}</div><div><b>WA Blast</b><span>Kirim pengingat tunggakan ke banyak siswa sekaligus lewat WhatsApp.</span></div></div>
       <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('cloud')}</div><div><b>Offline-First</b><span>Catat transaksi tanpa internet. Antrian lokal disinkronkan otomatis saat online kembali.</span></div></div>
-      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('lock')}</div><div><b>PIN & Kode Pemulihan</b><span>PIN per peran. Kode pemulihan bendahara hanya ditampilkan sekali saat kelas dibuat.</span></div></div>
-      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('award')}</div><div><b>Branding Sekolah</b><span>Logo dan nama sekolah di header serta laporan PDF.</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('lock')}</div><div><b>PIN & Kode Pemulihan</b><span>PIN terpisah untuk Bendahara, Wali Kelas, dan Siswa. Kode pemulihan Bendahara (RC-) ditampilkan sekali saat kelas dibuat; kode Wali Kelas (RW-) muncul saat setup PIN pertama kali. PIN siswa diatur per nama dan hanya bisa direset lewat Bendahara/Wali Kelas — tidak memakai kode RC/RW.</span></div></div>
+      <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('award')}</div><div><b>Branding Sekolah</b><span>Nama & logo sekolah diatur Super Admin (Branzz) di KasKelas Control, lalu tampil otomatis di header app dan laporan PDF.</span></div></div>
       <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('layers')}</div><div><b>Multi-sekolah</b><span>Satu aplikasi, banyak sekolah. Status trial/aktif dan data dikontrol dari KasKelas Control (Super Admin).</span></div></div>
       <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('bell')}</div><div><b>Info & Broadcast</b><span>Pengumuman dari Super Admin tampil di Beranda kelas.</span></div></div>
       <div class="ab-feat ab-press"><div class="ab-feat-icon">${ic('zap')}</div><div><b>Animasi & Real-time</b><span>Angka saldo berhitung halus; perubahan penting terbarui tanpa me-refresh halaman penuh.</span></div></div>
@@ -4226,14 +4245,16 @@ async function refreshActiveSchoolFromServer() {
       // HTTP error — jangan cabut (bisa sementara)
       return cur;
     }
-    // Sekolah dihapus / kode tidak ada / lisensi mati
+    // Sekolah dihapus / ditangguhkan / kode tidak valid
     if (!res || res.ok === false) {
-      _revokeActiveSchool(cur, code, (res && res.error) || 'not_found');
+      const err = String((res && res.error) || 'not_found');
+      const reason = /tangguh|suspend/i.test(err) ? 'suspended' : (/nonaktif|off|expired/i.test(err) ? 'off' : 'not_found');
+      _revokeActiveSchool(cur, code, reason + ': ' + err);
       return null;
     }
     if (res.ok && res.school) {
       const st = res.school.status || 'active';
-      if (st === 'off' || st === 'expired') {
+      if (st === 'off' || st === 'expired' || st === 'suspended') {
         _revokeActiveSchool(cur, code, st);
         return null;
       }
@@ -5089,28 +5110,32 @@ const F = {
     if (!/^\d{4,8}$/.test(d.pin)) return toast('PIN harus 4-8 angka', 'er');
     try {
       toast('Menyimpan...');
-      const res = await rpc('kk_setup_walikelas', { p_code: d.code, p_new_pin: d.pin });
-      if (res.error) throw new Error(res.error);
+      let res = {};
+      try {
+        res = await rpc('kk_setup_walikelas', { p_code: d.code, p_new_pin: d.pin }) || {};
+        if (res.error) throw new Error(res.error);
+      } catch (e) {
+        if (!isNetworkError(e.message)) throw e;
+        res = {};
+      }
       const localData = ld('kas:data:' + d.code) || {};
       localData.pin_w = d.pin;
-      const rcw = (res && (res.recovery_w || res.rec_code_w)) || localData.rec_code_w || localData.recovery_w || '';
-      if (rcw) { localData.rec_code_w = rcw; localData.recovery_w = rcw; }
+      let rcw = (res && (res.recovery_w || res.rec_code_w)) || localData.rec_code_w || localData.recovery_w || '';
+      if (!rcw) {
+        const a = Math.random().toString(16).slice(2, 6).toUpperCase();
+        const b = Math.random().toString(16).slice(2, 6).toUpperCase();
+        rcw = 'RW-' + a + '-' + b;
+      }
+      localData.rec_code_w = rcw; localData.recovery_w = rcw;
       sv('kas:data:' + d.code, localData);
       closeM();
-      if (rcw) {
-        modal(`<h3 style="color:var(--ok)">PIN Wali Kelas siap</h3>
-          <p style="font-size:13px;margin:0 0 8px">Simpan kode pemulihan <b>Wali Kelas</b> ini (rahasia, hanya sekali ditampilkan):</p>
-          <div style="background:var(--sf2);padding:12px;border-radius:10px;text-align:center;font-family:ui-monospace,monospace;font-size:15px;font-weight:600;letter-spacing:1px;margin:4px 0 14px;border:1px solid var(--bd)">${h(rcw)}</div>
-          <button class="btn full pri" data-a="cp_rec_w">Salin kode Wali Kelas</button>
-          <button class="btn full ghost" style="margin-top:6px" data-a="no">Lanjut masuk</button>`);
-        // after close, login
-        const _code = d.code, _pin = d.pin;
-        const _prevNo = A.no;
-        A.no = function(){ closeM(); setTimeout(() => F.login({ code: _code, pin: _pin }), 300); };
-      } else {
-        toast('PIN dibuat!');
-        setTimeout(() => { F.login({ code: d.code, pin: d.pin }); }, 800);
-      }
+      modal(`<h3 style="color:var(--ok)">PIN Wali Kelas siap</h3>
+        <p style="font-size:13px;margin:0 0 8px">Simpan kode pemulihan <b>Wali Kelas</b> ini (rahasia, hanya sekali ditampilkan):</p>
+        <div style="background:var(--sf2);padding:12px;border-radius:10px;text-align:center;font-family:ui-monospace,monospace;font-size:15px;font-weight:600;letter-spacing:1px;margin:4px 0 14px;border:1px solid var(--bd)">${h(rcw)}</div>
+        <button class="btn full pri" data-a="cp_rec_w">Salin kode Wali Kelas</button>
+        <button class="btn full ghost" style="margin-top:6px" data-a="no">Lanjut masuk</button>`);
+      const _code = d.code, _pin = d.pin;
+      A.no = function(){ closeM(); setTimeout(() => F.login({ code: _code, pin: _pin }), 300); };
     } catch (e) { toast(e.message, 'er'); }
   },
   async setup_siswa(d) {
